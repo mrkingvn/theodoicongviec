@@ -436,6 +436,7 @@ function groupStaffByUnit(staffArr){
 const D = {vp:'vp', hcc:'hcc', vhxh:'vhxh', kt:'kt', cu:'cudvsnc'};
 
 const SEED_MONTH = '2026-08';
+const SEP_MONTH = '2026-09';
 
 const RAW_TASKS = [
 // ---------------- VĂN PHÒNG ----------------
@@ -594,6 +595,141 @@ function buildSeedTasks(){
   });
 }
 
+// ==== Nhiệm vụ tháng 9/2026 (bổ sung theo Công văn Chỉ tiêu nhiệm vụ T9) ====
+const RAW_TASKS_SEP = [
+[D.kt,'Nông nghiệp, thuỷ lợi','Chỉ đạo chăm sóc, bảo vệ sản xuất','Văn bản chỉ đạo, điều hành; [Tham mưu ít văn bản chỉ đạo điều hành]','Thường xuyên'],
+[D.kt,'Nông nghiệp, thuỷ lợi','Điều hành thuỷ lợi, tiêu úng','Đảm bảo tiêu úng','Chưa xác định'],
+[D.kt,'Tài chính, ngân sách','Phân bổ kinh phí','Tổ chức khánh thành Mầm non Nội Viên [chưa hoàn thành]','15/9/2026'],
+[D.kt,'Tài chính, ngân sách','Phân bổ kinh phí','Kinh phí tặng quà nhân dịp thành lập TP BN [Đã thực hiện]','15/9/2026'],
+[D.kt,'Tài chính, ngân sách','Phân bổ kinh phí','Nâng cấp đường điện trạm bơm Chi Hồ; nâng cấp trạm biến áp BOT38 [chưa hoàn thành]','15/9/2026'],
+[D.kt,'Tài chính, ngân sách','Quy trình hạ giải NVH Chi Đống cũ','Liên hệ Sở TC để được hướng dẫn và thực hiện luôn','15/9/2026'],
+[D.kt,'Tài chính, ngân sách','Tham mưu điều hành ngân sách','Kết quả phân bổ','Chưa xác định'],
+[D.kt,'Tài chính, ngân sách','Thu thuế phi NN, thu tiền sử dụng đất','Văn bản chỉ đạo, kết quả thu','09/10/2026'],
+[D.kt,'Tài chính, ngân sách','Giải ngân vốn đầu tư công','Hồ điều hoà Hộ Vệ, NVH Văn Trung [không giải ngân được thì chuyển nguồn]','Chưa xác định'],
+[D.kt,'Tài chính, ngân sách','Xử lý các vi phạm đất đai thôn AĐ, XH','Giải toả hộ ông Vũ, An Động; Giải toả hộ ông Khương, Xuân Hội; Giải toả hộ ông Khái, An Động [Chưa hoàn thành, chuyển lịch 23/9]','18/9/2026; 18/9/2026; 22/9/2026'],
+[D.kt,'Tài chính, ngân sách','Xử lý vi phạm đất đai, XD, PCCC: Khu Đầm Cụt, Hàng Cày, Khu nhà ở Dabaco Lạc Vệ, công ty CP giống cây trồng','Dự thảo Kết luận xử lý với từng trường hợp;; Mời làm việc thông báo kết quả ktra;; Khu Đầm Cụt, khu nhà ở Dabaco [Hoàn thành;; Hoàn thành khu Hàng Cày, công ty giống;; Chưa làm việc với khu Đầm Cụt]','05/9/2026; 20/9/2026; 20/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Đẩy nhanh tiến độ trường trung nghề kỹ thuật Kinh Bắc (TechOne)','- Văn bản chỉ đạo','Thường xuyên'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Đẩy nhanh tiến độ trường trung nghề kỹ thuật Kinh Bắc (TechOne)','Giao đất đợt 2 [Chưa hoàn thành, do DN chưa ký quỹ]','08/07/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Đẩy nhanh tiến độ trường trung nghề kỹ thuật Kinh Bắc (TechOne)','Xét cấp GCN QSDĐ [Chưa hoàn thành do DN chưa nộp hồ sơ]','25/8/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Đẩy nhanh tiến độ trường trung nghề kỹ thuật Kinh Bắc (TechOne)','Hoàn trả kênh mương theo nội dung đã thống nhất [Chưa hoàn thành, do DN chưa gửi P/A]','20/8/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cụm CN Tân Chi 2','- Kết quả kiểm đếm số còn lại','30/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cụm CN Tân Chi 2','- Phương án cưỡng chế kiểm đếm (nếu cần)','30/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cụm CN Lạc Vệ','Kế hoạch kiểm đếm tài sản phần còn lại','30/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Khu CN Nam Sơn Hạp Lĩnh','Họp đối thoại với các hộ đợt 2.7','09/10/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Kế hoạch Làm giàu, làm sạch cơ sở DLĐĐ','Hoàn thành xử lý đối với các trường hợp còn lại do sai lệch thông tin','15/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Kế hoạch Làm giàu, làm sạch cơ sở DLĐĐ','Phân bổ kinh phí và hướng dẫn các cơ quan thanh quyết toán kinh phí thực hiện Kế hoạch','Chưa xác định'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cấp GCN QSDĐ cho nhân dân;','Kết quả: (số hồ sơ tiếp nhận, số GCN cấp được…)','15/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cấp GCN QSDĐ: Khu Gia Con; Khu Nghèo, Chéo cổng; Khu TTTM; Khu sau nhà tưởng niệm AHLLVTND Ng. Đình Xô','Khu Gia Con: chuyển thuế cho 13/19 trường hợp','08/12/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cấp GCN QSDĐ: Khu Gia Con; Khu Nghèo, Chéo cổng; Khu TTTM; Khu sau nhà tưởng niệm AHLLVTND Ng. Đình Xô','Khu Nghè, Chéo cổng: Công khai hồ sơ 6 trường hợp','08/10/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cấp GCN QSDĐ: Khu Gia Con; Khu Nghèo, Chéo cổng; Khu TTTM; Khu sau nhà tưởng niệm AHLLVTND Ng. Đình Xô','Hướng dẫn hoàn thiện hồ sơ đối với khu TTTM xã Tân Chi','30/8/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Cấp GCN QSDĐ: Khu Gia Con; Khu Nghèo, Chéo cổng; Khu TTTM; Khu sau nhà tưởng niệm AHLLVTND Ng. Đình Xô','Khu sau nhà tưởng niệm AHLLVTND Ng. Đình Xô: Công khai hồ sơ 4 trường hợp','08/07/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Thực hiện NQ 15/2026/NQ-HĐND tỉnh','Tham mưu UBND xã thành lập Ban Chỉ đạo thực hiện NQ 15/2026 của HĐND tỉnh và tham mưu xây dựng kế hoạch thực hiện (tập trung vào tuyên truyền nhân dân hiến đất làm đường… [Đã tham mưu dự thảo BCĐ xã]','15/8/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Nước sạch Hộ Vệ, Nội Viên, Chi Trung','Phối hợp Dabaco để triển khai [Chưa triển khai]','Chưa xác định'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Rà soát hồ sơ giao đất các công trình chưa giao đất','Hồ sơ giao đất NVH Chi Hồ, NVH Chi Đống [Chưa triển khai]','20/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Phối hợp hoàn thành hồ sơ giao đất Mầm non Nội Viên','Hồ sơ, Tờ trình, Quyết định giao đất [Trung tâm CƯ đã gửi PKT, PKT tham mưu UBND xã]','09/09/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Vệ sinh môi trường','Xử lý rác thải tồn đọng','15/8/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Kiểm tra việc sử dụng đất đai, trật tự xây dựng, PCCC tại xóm Hương Vân.','Kết quả sau khi làm việc lại với các trường hợp liên quan','15/9/2026'],
+[D.kt,'Đất đai, xử lý đất đai, môi trường','Dự án đất DCDV xã Tân Chi','Mời họp đối với các hộ chưa xen ghép lô đất [Chưa hoàn thành]','09/10/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','Hoàn thành nghiệm thu các công trình:','Chưa xác định'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Cải tạo đường GT, HTTN thôn Tư Chi','30/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Cải tạo đường GT, HTTN thôn Chi Hồ [Đã xong]','25/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Cải tạo đường GT, HTTN thôn Chi Trung [Đã xong]','25/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Cải tạo đường GT, HTTN thôn Chi Đống [Đã xong]','25/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Cải tạo đường GT, HTTN thôn Văn Trung [Đã xong]','25/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Cải tạo đường GT, HTTN khu Trung tâm xã [Đã xong]','25/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Cải tạo sửa chữa Trường THCS Nguyễn Đình Xô','30/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Hệ thống chiếu sáng xã Tân Chi [Đã xong]','25/8/2026'],
+[D.kt,'Xây dựng, công thương','Tổ chức nghiệm thu các công trình khởi công mới năm 2025 đã hoàn thành đưa vào sử dụng và đôn đốc hoàn thành kiểm toán các công trình','- Hệ thống chiếu sáng xã Lạc Vệ [Đã xong]','25/8/2026'],
+[D.kt,'Xây dựng, công thương','Chỉ đạo nhà thầu khắc phục, xử lý các dự án tồn đọng:','Văn bản chỉ đạo của UBND xã; [Đã mời làm việc, ký cam kết xong trước 15/9/2026]','Thường xuyên'],
+[D.kt,'Xây dựng, công thương','Chỉ đạo nhà thầu khắc phục, xử lý các dự án tồn đọng:','Mời làm việc, đôn đốc, thiết lập biên bản… đối với 3 công trình: Cải tạo kè ao Xuân Hội; Đường GTNT Xuân Hội; Trạm bơm Đồng Út, thôn Xuân Hội.','08/12/2026'],
+[D.kt,'Xây dựng, công thương','Hoàn thiện hồ sơ quyết toán các công trình đã hoàn thành đối với 09 dự án đã hoàn thành trong năm 2025','- Văn bản chỉ đạo','Thường xuyên'],
+[D.kt,'Xây dựng, công thương','Hoàn thiện hồ sơ quyết toán các công trình đã hoàn thành đối với 09 dự án đã hoàn thành trong năm 2025','Hoàn thành hồ sơ quyết toán công trình (quyết toán hoàn thành đạt tối thiểu 01/09 công trình (đã nghiệm thu, kiểm toán)) [Đang thực hiện]','30/8/2026'],
+[D.kt,'Xây dựng, công thương','Triển khai lắp đặt Điện mặt trời mái nhà (KH 190 UBND tỉnh, NQ 21/2026 HĐND tỉnh)','Xây dựng KH, triển khai đăng ký','09/10/2026'],
+[D.kt,'Xây dựng, công thương','Cải tạo trạm biến áp gần BOT 38; Khắc phục đường điện trạm bơm Chi Hồ phục vụ bàn giao cho công ty Bắc Đuống.','Hoàn thành cải tạo trạm biến áp BOT 38;','25/9/2026'],
+[D.kt,'Xây dựng, công thương','Cải tạo trạm biến áp gần BOT 38; Khắc phục đường điện trạm bơm Chi Hồ phục vụ bàn giao cho công ty Bắc Đuống.','Khắc phục đường dây điện trạm bơm Chi Hồ','25/9/2026'],
+[D.kt,'Xây dựng, công thương','Các KH, Tờ trình Chương trình MTQG','KH, TTr CT MTQG về xây dựng NTM [Đã xong]','Chưa xác định'],
+[D.kt,'Xây dựng, công thương','Các KH, Tờ trình Chương trình MTQG','TT, KH đầu tư công 2026 [Đã xong]','Chưa xác định'],
+[D.kt,'Xây dựng, công thương','Các KH, Tờ trình Chương trình MTQG','TTr, KH đầu tư công 2026-2030 [Đã xong]','Chưa xác định'],
+[D.kt,'Xử lý PAKN','Phản ánh vể vệ sinh môi trường','Yêu cầu xử lý sớm, ko để quá hạn [quá hạn]','Chưa xác định'],
+[D.kt,'Giải quyết TTHC','Xử lý thủ tục hành chính','Đảm bảo thường xuyên, trong hạn','Thường xuyên'],
+[D.kt,'Giải quyết TTHC','Duy trì cán bộ trực tiếp nhận và trả kết quả hồ sơ tại trung tâm phục vụ hành chính công','Duy trì việc cử cán bộ trực tiếp nhận và trả kết quả hồ sơ tại trung tâm phục vụ hành chính công (đúng giờ, đúng quy định…) [TrT HCC phản ánh: CB PKT vẫn xuống muộn về sớm, ko đúng người theo QĐ phê duyệt, vẫn phải gọi điện đôn đốc]','Thường xuyên'],
+[D.vp,'Chung','Dự án: khu Đồng Và, thôn An Động','Đôn đốc đơn vị tư vấn hoàn thiện các nội dung còn lại','20/9/2026'],
+[D.vp,'Chung','Dự án đất DCDV xã Tân Chi','- Tham mưu mời làm việc với nhà thầu, đơn vị liên quan','20/9/2026'],
+[D.vp,'Chung','Dự án đất DCDV xã Tân Chi','- Rà soát tổng hợp kinh phí đã thu-chi thực hiện dự án','23/8/2026'],
+[D.vp,'Kiểm tra tài chính','Hoàn thành kiểm tra tài chính thôn An Động, Xuân Hội , Trường Mầm non Lạc Vệ 2','Kết luận kiểm tra [Dự kiến chiều 24/9 họp với thôn]','15/9/2026'],
+[D.vp,'Kiểm tra tài chính','Tổ chức kiểm tra tài chính thôn Vệ Hương','Kết luận kiểm tra [Đã họp thông qua dự thảo báo cáo kiểm tra; dự kiến 23/9 họp với thôn Vệ Hương]','20/9/2026'],
+[D.vp,'Kiểm soát quy chế làm việc','Tham mưu kiểm tra, kiểm soát việc thực hiện quy chế làm việc, quy chế văn hóa công sở','- Văn bản chỉ đạo; - Kiểm tra, kiểm soát việc thực hiện quy chế làm việc, quy chế văn hóa công sở','Chưa xác định'],
+[D.vp,'Kiểm soát quy chế làm việc','Theo dõi thực hiện chương trình, kế hoạch công tác','Xây dựng, theo dõi, đôn đốc thực hiện chương trình, kế hoạch công tác của UBND xã.','Chưa xác định'],
+[D.vp,'Kiểm soát quy chế làm việc','Theo dõi thực hiện chương trình, kế hoạch công tác','Tham mưu thanh toán kinh phí làm giàu làm sạch CS DLĐĐ','Chưa xác định'],
+[D.vp,'Kiểm soát quy chế làm việc','KH kiểm tra bến bãi, kiểm tra khu đất trước nhà điều hành BOT38','KH kiểm tra bến bãi, kiểm tra khu đất trước nhà điều hành BOT38 [Đã xây dựng]','Chưa xác định'],
+[D.vp,'Kiểm soát quy chế làm việc','Kế hoạch kiểm tra doanh nghiệp trên địa bàn','Kế hoạch kiểm tra doanh nghiệp trên địa bàn [Đã xây dựng]','Chưa xác định'],
+[D.vp,'Kiểm soát quy chế làm việc','Kế hoạch kiểm tra doanh nghiệp trên địa bàn','Tham mưu kiện toàn Tổ xử lý vi phạm đất đai','30/8/2026'],
+[D.vp,'Tư pháp, hộ tịch','Thực hiện tốt công tác đăng ký, quản lý hộ tịch','- Thực hiện tốt công tác đăng ký, quản lý hộ tịch, không để hồ sơ chậm, muộn;; - Hướng dẫn, giải quyết thủ tục hành chính cho công dân; tận tình, trách nhiệm, đúng quy trình','Thường xuyên'],
+[D.vp,'Tiếp dân, giải quyết đơn thư, khiếu nại, tố cáo','Thực hiện nghiêm túc công tác tiếp công dân; tiếp nhận, phân loại và chuyển đơn đến các cơ quan giải quyết theo thẩm quyền; giái quyết khiếu nại, tố cáo theo thẩm quyền','Thực hiện nghiêm túc công tác tiếp công dân;; Tiếp nhận, phân loại và chuyển đơn đến các cơ quan theo thẩm quyền, văn bản đôn đốc các cơ quan Phân loại các đơn thư theo trách nhiệm từng cơ quan để kiểm soát, đôn đốc, gắn trách nhiệm và đánh giá mức độ hoàn thành.; Tham mưu Quy chế tiếp công dân theo Luật mới','Thường xuyên; 10/8/2026'],
+[D.vp,'Tiếp dân, giải quyết đơn thư, khiếu nại, tố cáo','Thực hiện nghiêm túc công tác tiếp công dân; tiếp nhận, phân loại và chuyển đơn đến các cơ quan giải quyết theo thẩm quyền; giái quyết khiếu nại, tố cáo theo thẩm quyền','Tổng hợp đơn thư tiếp nhận chưa giải quyết [07 đơn]','15/9/2026'],
+[D.vhxh,'Công tác nội vụ','KH bầu cử trưởng thôn','Dự thảo Kế hoạch bầu cử trưởng thôn: An Động, Xuân Hội, Vệ Hương, Nội Viên, Nam Viên','15/9/2026'],
+[D.vhxh,'Công tác nội vụ','KH bầu cử trưởng thôn','Hoàn thành bầu cử','15/10/2026'],
+[D.vhxh,'Công tác nội vụ','Xét nâng lương thường xuyên đối với viên chức giáo dục','Xét nâng lương thường xuyên đối với viên chức y tế, giáo dục [chưa hoàn thành]','15/9/2026'],
+[D.vhxh,'Công tác nội vụ','Đề án vị trí việc làm Trung tâm CƯDVSNC','Đề án vị trí việc làm Trung tâm CƯDVSNC','20/9/2026'],
+[D.vhxh,'Công tác nội vụ','Đề án vị trí việc làm viên chức y tế','Đề án vị trí việc làm viên chức y tế','20/9/2026'],
+[D.vhxh,'Công tác nội vụ','TTr, KH phát triển văn hoá giai đoạn 2026-2030','xây dựng KH, trình HĐND xã','Chưa xác định'],
+[D.vhxh,'Công tác nội vụ','Tổng hợp số lượng biên chế; Vị trí việc làm','Tổng hợp biên chế hiện có báo cáo tỉnh, trình HĐND xã','15/9/2026'],
+[D.vhxh,'Văn hoá, tôn giáo, tín ngưỡng','Văn hoá văn nghệ','Tuyên truyền, TDTT, VHVN chào mừng TP BN','20/9/2026'],
+[D.vhxh,'Văn hoá, tôn giáo, tín ngưỡng','Rà soát các di tích','Rà soát hệ thống đường điện các di tích','15/9/2026'],
+[D.vhxh,'Chế độ chính sách','Tặng quà các cấp nhân dịp thành lập TP BN','Lập danh sách, tổ chức tặng quà theo kinh phí được phân bổ','20/9/2026'],
+[D.vhxh,'Chuyển đổi số','Trang bị hệ thống chuyển đổi số cho thôn','Bàn giao cho các thôn','15/9/2026'],
+[D.vhxh,'Chuyển đổi số','Camera an ninh','Triển khai quy trình đầu tư hệ thống; camera an ninh','Chưa xác định'],
+[D.vhxh,'KHCN','Xử lý các nhiệm vụ được UBND tỉnh giao trên hệ thống','Xử lý đúng hạn các nhiệm vụ được giao [01 \'quá hạn]','Chưa xác định'],
+[D.vhxh,'Giáo dục, đào tạo','Công tác tổ chức ăn bán trú của trường học','Các trường hợp đồng tạm thời với đơn vị cung cấp đến 15/10/2026 [chưa thực hiện]','15/9/2026'],
+[D.vhxh,'Giáo dục, đào tạo','Kiểm tra đường điện trường học','Chủ trì tham mưu, phối hợp với Phòng kinh tế, Công an xã kiểm tra hệ thống PCCC, đường điện tại các trường học trên địa bàn xã','15/8/2026'],
+[D.vhxh,'Y tế, BHXH, BHYT','Chiến dịch làm sạch, làm giàu, chuẩn hóa dữ liệu của 12 cơ sở dữ liệu chuyên ngành y tế','làm sạch, làm giàu, chuẩn hóa dữ liệu của 12 cơ sở dữ liệu chuyên ngành y tế','30/9/2026'],
+[D.vhxh,'Y tế, BHXH, BHYT','Mở rộng phát triển BHXH, BHYT','Phát triển số lượng tham gia BHXH, BHYT','20/9/2026'],
+[D.vhxh,'Kỷ luật, kỷ cương','Thực hiện kỷ luật, kỷ cương hành chính, giải quyết hồ sơ của công dân','Thực hiện nghiên chỉnh kỷ luật kỷ cương hành chính;','Thường xuyên'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Trường Mầm non Lạc Vệ 1 (khu Nội Viên)','- Đôn đốc nhà thầu hoàn thành dự án','30/8/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Trường Mầm non Lạc Vệ 1 (khu Nội Viên)','Phối hợp Phòng Kinh tế, hoàn thiện hồ sơ giao đất [Đã gửi PKT]','09/09/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Trường Mầm non Lạc Vệ 1 (khu Nội Viên)','- Hoàn thiện hồ sơ quyết toán','15/9/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Hạng mục vòng xuyến trung tâm tại sân trụ sở xã','Hoàn thiện đầy đủ hồ sơ, thủ tục liên quan, thanh toán','30/8/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','rà soát bảng biểu tuyên truyền tết, tuyên truyền bầu cử','tháo dỡ toàn bộ khẩu hiệu cũ','18/9/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Rà soát điểm tiền ẩn TNGT','Khảo sát lắp đặt gờ giảm tốc, sơn kẻ vạch đườn','20/9/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Rà soát điểm tiền ẩn TNGT','Thi công lắp đặt gờ giảm tốc, sơn kẻ vạch đường','30/9/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Xây dựng đường gt, kè ao đình An Động','Khảo sát, lập dự toán, hồ sơ chủ trương đầu tư','Chưa xác định'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Gói dịch vụ công ích','Duy trì hoạt động hiệu quả','Chưa xác định'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Rà soát đầu tư cải tạo kênh mương','đôn đốc nhà thầu hoàn thiện hồ sơ thiết kế, dự toán','17/9/2026'],
+[D.cu,'Các dự án , nhiệm vụ được giao','Kế hoạch trồng cây phân tán giai đoạn 2026-2030','Cụ thể địa điểm, số cây, chủng loại, giá trị thực hiện, hoàn thành trong tháng 9 [Chưa hoàn thành]','30/9/2026'],
+[D.cu,'Dịch vụ môi trường','Thu gom rác thải','Tham mưu lựa chọn đơn vị thực hiện','30/9/2026'],
+[D.cu,'Công tác thông tin','Tuyên truyền Bắc Ninh trở thành TP trực thuộc TƯ','Lập dự toán, tổ chức các hoạt động','19/9/2026'],
+[D.cu,'Dịch vụ sản xuất nông nghiệp trồng trọt','Tham mưu chỉ đạo sản xuất','- Văn bản chỉ đạo theo từng giai đoạn cây trồng; - Kiểm tra, nắm bắt tình hình lúa và rau màu; - Kết quả nắm bắt, xử lý sâu bệnh hại…','Thường xuyên'],
+[D.cu,'Dịch vụ sản xuất nông nghiệp trồng trọt','Phương án, kết quả hỗ trợ công tác đánh chuột; Hỗ trợ mua máy móc sản xuất nông nghiệp','Hỗ trợ được cho bà con, kết quả cụ thể:','30/9/2026'],
+[D.cu,'Dịch vụ sản xuất nông nghiệp trồng trọt','Phương án, kết quả hỗ trợ công tác đánh chuột; Hỗ trợ mua máy móc sản xuất nông nghiệp','Kết quả hỗ trợ đánh chuột [Chưa hoàn thành]','Chưa xác định'],
+[D.cu,'Dịch vụ sản xuất nông nghiệp trồng trọt','Phương án, kết quả hỗ trợ công tác đánh chuột; Hỗ trợ mua máy móc sản xuất nông nghiệp','Kết quả hỗ trợ máy móc sản xuất','Chưa xác định'],
+[D.cu,'Công tác chăn nuôi thú y','Tiêm phòng vaxcine cho đàn gia súc, gia cầm;','Kết quả thực hiện','Chưa xác định'],
+[D.hcc,'Tiếp nhận giải quyết thủ tục hành chính','Tiếp nhận và trả kết quả thủ tục hành chính','- Sớm và đúng hẹn; - Không có hồ sơ bị chậm, muộn','Thường xuyên'],
+[D.hcc,'Tiếp nhận giải quyết thủ tục hành chính','Số hóa hồ sơ, kết quả giải quyết TTHC, chứng thực điện tử, thanh toán và nộp hồ sơ trực tuyến','- Đẩy mạnh, nâng cao tỷ lệ số hóa hồ sơ; - Duy trì tỷ lệ bằng hoặc cao hơn tháng trước','Thường xuyên'],
+[D.hcc,'Tiếp nhận giải quyết thủ tục hành chính','Tiếp nhận ý kiến phản ánh của các tổ chức cá nhân khi đến làm thủ tục hành chính','- Thái độ tiếp nhận; - Số lượng ý kiến, kết quả giải quyết','Thường xuyên'],
+[D.hcc,'Tiếp nhận giải quyết thủ tục hành chính','Cập nhật, rà soát danh mục, quy trình giải quyết TTHC','- Thường xuyên cập nhật, rà soát;; - Đảm bảo việc tiếp nhận và trả kết quả TTHC được thuận lợi, đúng quy trình','Thường xuyên'],
+[D.hcc,'Tiếp nhận giải quyết thủ tục hành chính','Duy trì điểm số đánh giá Chỉ số phục vụ người dân và doanh nghiệp trong giải quyết thủ tục hành chính công','Duy trì chỉ số đánh giá sự hài lòng của người dân, duy trì chỉ số xếp hạng giải quyết thủ tục hành chính theo bộ chỉ số đánh giá của tỉnh bằng hoặc cao hơn tháng trước đó.','Thường xuyên'],
+[D.hcc,'Tiếp nhận giải quyết thủ tục hành chính','Tinh thần, thái độ phục vụ của cán bộ giải quyết TTHC','Nâng cao tinh thần, thái độ phục vụ nhân dân; Thực hiện nghiêm túc đạo đức công vụ;; Không có ý kiến tiêu cực về thái độ tiếp đón, giải quyết hồ sơ của cán bộ;; Đảm bảo kỷ luật, kỷ cương hành chính.','Thường xuyên'],
+];
+
+function buildSepTasks(){
+  const counters = {};
+  return RAW_TASKS_SEP.map(r=>{
+    counters[r[0]] = (counters[r[0]]||0)+1;
+    return {
+      id: 'sep-'+r[0]+'-'+counters[r[0]],
+      dept: r[0],
+      month: SEP_MONTH,
+      linhVuc: r[1],
+      noiDung: r[2],
+      yeuCau: r[3],
+      thoiHan: r[4],
+      status: 'todo',
+      chuTri: '', thucHien: '', phoiHop: '',
+      diem: '', ghiChu: ''
+    };
+  });
+}
+
 /* ============================================================
    STATE & PERSISTENCE (Firebase Firestore — dùng chung, realtime)
    ============================================================ */
@@ -613,12 +749,47 @@ function newId(prefix){ return prefix+'-'+Date.now().toString(36)+Math.random().
 
 function defaultState(){
   return {
-    tasks: buildSeedTasks(),
+    tasks: buildSeedTasks().concat(buildSepTasks()),
     staff: [],
-    months: [SEED_MONTH],
-    currentMonth: SEED_MONTH,
+    months: [SEED_MONTH, SEP_MONTH],
+    currentMonth: SEP_MONTH,
     activityLog: []
   };
+}
+
+/* Bổ sung dữ liệu nhiệm vụ tháng 9/2026 vào 1 CSDL đã có sẵn từ trước
+   (trường hợp app đang chạy thật, đã có dữ liệu tháng 8 trên Firestore).
+   Chỉ chạy đúng 1 lần: nếu tháng 9 đã có trong danh sách tháng rồi thì bỏ qua,
+   tránh nhân đôi dữ liệu mỗi lần có người mở trang. */
+function ensureSepMonthMigrated(){
+  if(!state || !Array.isArray(state.months)) return false;
+  if(state.months.includes(SEP_MONTH)) return false;
+  state.months.push(SEP_MONTH);
+  state.months.sort();
+  state.tasks = (state.tasks||[]).concat(buildSepTasks());
+  logActivity('Bổ sung dữ liệu', 'Tự động thêm nhiệm vụ tháng 9/2026 theo Công văn Chỉ tiêu nhiệm vụ T9');
+  return true;
+}
+
+/* Mặc định mở app sẽ hiển thị đúng tháng hiện tại (theo ngày thực tế trên máy),
+   thay vì luôn cố định về tháng 8. Chỉ áp dụng 1 lần khi tải trang — nếu người
+   dùng tự chọn tháng khác trong lúc đang xem thì không bị ép quay lại. */
+let didApplyMonthDefault = false;
+function currentMonthKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function applyMonthDefaultOnce(){
+  if(didApplyMonthDefault) return;
+  didApplyMonthDefault = true;
+  if(!state || !Array.isArray(state.months)) return;
+  const cur = currentMonthKey();
+  if(state.months.includes(cur)){
+    state.currentMonth = cur;
+  } else if(state.months.length){
+    // tháng hiện tại chưa có dữ liệu (ví dụ chưa tạo kỳ tháng mới) → hiện tháng gần nhất đã có
+    state.currentMonth = state.months[state.months.length-1];
+  }
 }
 
 /* ============================================================
@@ -2639,17 +2810,22 @@ function renderDeptTableOnly(deptId){
       'Trong lúc chưa cấu hình, bạn vẫn xem thử được giao diện với dữ liệu mẫu, nhưng thay đổi sẽ KHÔNG được lưu lại.</div>';
     // vẫn cho xem thử giao diện với dữ liệu mẫu (không lưu)
     state = defaultState();
+    applyMonthDefaultOnce();
     setTimeout(render, 50);
     return;
   }
   try{
     const snap = await docRef.get();
+    let needSave = false;
     if(snap.exists){
       state = snap.data();
+      if(ensureSepMonthMigrated()) needSave = true;
     } else {
       state = defaultState();
-      await docRef.set(state);
+      needSave = true;
     }
+    if(needSave) await docRef.set(state);
+    applyMonthDefaultOnce();
     firestoreReady = true;
     render();
     subscribeRealtime();
