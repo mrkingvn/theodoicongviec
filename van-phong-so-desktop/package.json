@@ -1,0 +1,9 @@
+{
+  "name": "van-phong-so",
+  "productName": "VanPhongSo",
+  "version": "1.0.0",
+  "description": "Bộ công cụ văn phòng chạy không cần mạng: PDF, Word, Excel, scan, ảnh thẻ, văn bản UBND, HĐND, Đảng ủy, Mặt trận",
+  "main": "main.js",
+  "author": "UBND xã Tân Chi",
+  "license": "UNLICENSED"
+}

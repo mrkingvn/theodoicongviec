@@ -48,6 +48,7 @@ TC.delProfile=id=>{G.profiles=G.profiles.filter(p=>p.id!==id);G.del=[...(G.del||
 TC.setCur=id=>{G.cur=id;persist();document.dispatchEvent(new Event('tc-cfg'))};
 TC.place=()=>{const u=G.profiles.find(p=>p.kind==='cq')||TC.P();return u.unitFull.replace(/^(Ủy|Uỷ) ban nhân dân\s+/i,'').replace(/^Đảng ủy\s+/i,'')};
 TC.standalone=!(window.claude&&window.claude.use);
+TC.desktop=/Electron/.test(navigator.userAgent);
 Object.defineProperty(TC,'CTX',{get(){const p=TC.P();const st=p.style==='dang'&&p.kind==='dang'?'Đây là cơ quan, tổ chức của Đảng: văn bản theo Hướng dẫn số 05-HD/VPTW ngày 27/5/2026 của Văn phòng Trung ương Đảng; dùng văn phong của Đảng (cấp ủy, đồng chí, chi bộ, đảng viên, lãnh đạo, chỉ đạo), không dùng quốc hiệu, tiêu ngữ.':p.kind==='hd'?'Đây là Hội đồng nhân dân (cơ quan quyền lực nhà nước ở địa phương, có Thường trực HĐND, Ban Kinh tế - Ngân sách, Ban Văn hóa - Xã hội): văn bản theo Nghị định 30/2020/NĐ-CP; nghị quyết HĐND có dòng tên HĐND, khóa, kỳ họp, phần "QUYẾT NGHỊ:" và câu kết "Nghị quyết này đã được Hội đồng nhân dân ... thông qua ngày ..."; dùng "đại biểu HĐND", "cử tri", "giám sát", "thẩm tra".':p.kind==='mt'?'Đây là Mặt trận Tổ quốc hoặc tổ chức chính trị - xã hội: văn phong tuyên truyền, vận động, đoàn kết, giám sát và phản biện xã hội; gọi hội viên, đoàn viên, nhân dân.':'Đây là cơ quan hành chính nhà nước: văn bản theo Nghị định 30/2020/NĐ-CP.';
   return `Bối cảnh: ${p.unitFull} (${G.address})${G.context?'; '+G.context:''}. ${st} Người dùng: ${p.role||'cán bộ của cơ quan'}. Các đơn vị liên quan: ${String(p.units||'').split('\n').filter(Boolean).join(', ')}. Không bịa số liệu, họ tên, số hiệu văn bản hay điều khoản không chắc chắn: chỗ chưa biết để "..." cho người dùng điền.`}});
 TC.uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -100,7 +101,7 @@ const LOCAL={
      if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason==='max_tokens')trunc=true;
      if(ev.type==='error')throw Object.assign(new Error('Lỗi dịch vụ AI: '+(ev.error&&ev.error.message)),{code:'api'})}}
    return{text,truncated:trunc}};f.limits=async()=>({images:true});return f},
- dictation:()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;const H={p:[],f:[],s:[]};let rec=null;const st=(state,reason)=>H.s.forEach(h=>h({state,reason}));
+ dictation:()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||/Electron/.test(navigator.userAgent))return null;const H={p:[],f:[],s:[]};let rec=null;const st=(state,reason)=>H.s.forEach(h=>h({state,reason}));
    return{start(){rec=new SR();rec.lang='vi-VN';rec.continuous=true;rec.interimResults=true;rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)H.f.forEach(h=>h({text:t.trim()}));else part+=t}if(part)H.p.forEach(h=>h({text:part}))};rec.onend=()=>st('idle','stopped');rec.onerror=ev=>st('idle',ev.error);rec.start();st('listening');return Promise.resolve()},
      stop(){if(rec)rec.stop();return Promise.resolve()},onPartial(h){H.p.push(h)},onFinal(h){H.f.push(h)},onState(h){H.s.push(h)}}},
  tts:()=>window.speechSynthesis?{speak:t=>new Promise(ok=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.onend=ok;u.onerror=ok;speechSynthesis.speak(u)})}:null};

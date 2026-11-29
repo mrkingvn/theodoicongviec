@@ -53,6 +53,7 @@ TC.settingsView=V=>{
    TC.save(`sao-luu-${TC.today()}.json`,new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));$('#s-bst').textContent='Đã tạo bản sao lưu.'};
  $('#s-imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='tan-chi-so'||!o.data)throw 0;const key=TC.C.apiKey;Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('tanchi-'))localStorage.setItem(k,v)});if(key){const c=JSON.parse(localStorage.getItem('tanchi-cfg')||'{}');if(!c.apiKey){c.apiKey=key;localStorage.setItem('tanchi-cfg',JSON.stringify(c))}}$('#s-bst').textContent='Đã khôi phục — đang tải lại…';setTimeout(()=>location.reload(),800)}catch(err){$('#s-bst').textContent='File sao lưu không hợp lệ.'}};
  if(TC.installPrompt){const b=$('#s-install');b.hidden=false;b.onclick=async()=>{TC.installPrompt.prompt();await TC.installPrompt.userChoice;TC.installPrompt=null;b.hidden=true}}
+ if(TC.desktop){$('#s-inst').textContent='Bạn đang dùng bản cài trên máy tính: mọi công cụ chạy không cần mạng (trừ trợ lý AI). Phím tắt: Ctrl + / Ctrl - phóng to, thu nhỏ; F11 toàn màn hình; Ctrl+P in trang.'}
  if(!TC.standalone){$('#s-inst').textContent='Đang mở trong claude.ai: dùng bản độc lập (đường dẫn GitHub) để cài lên máy.'}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();TC.installPrompt=e});
 })();

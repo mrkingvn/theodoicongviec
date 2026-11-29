@@ -1,0 +1,26 @@
+﻿VĂN PHÒNG SỐ — BẢN CÀI TRÊN MÁY TÍNH (Windows 10, 11 bản 64-bit)
+
+Phần mềm chạy hoàn toàn trên máy, KHÔNG CẦN MẠNG: 115 công cụ PDF, Word, Excel, scan, ảnh thẻ,
+chuyển font TCVN3/VNI, soạn văn bản UBND, HĐND, Đảng ủy, Mặt trận... Chỉ trợ lý AI cần Internet
+và khoá Claude API (nhập trong Cài đặt).
+
+CÀI ĐẶT
+1. Giải nén toàn bộ file ZIP (bấm chuột phải → Extract All / Giải nén tất cả).
+2. Mở thư mục vừa giải nén, bấm đúp CaiDat.bat.
+3. Nếu Windows hiện "Windows đã bảo vệ PC của bạn": bấm "Thông tin bổ sung" → "Vẫn chạy".
+   (Phần mềm chưa có chữ ký số của nhà phát hành nên Windows cảnh báo.)
+4. Xong: có biểu tượng "Văn phòng số" ngoài màn hình và trong menu Start.
+
+Không muốn cài: mở thư mục VanPhongSo và bấm đúp VanPhongSo.exe là dùng được ngay.
+
+SỬ DỤNG
+- Kết quả bấm "Tải về" sẽ hỏi nơi lưu; "Mở / In" mở file trong cửa sổ riêng để xem và in.
+- Phím tắt: Ctrl + / Ctrl - phóng to, thu nhỏ; Ctrl 0 cỡ chuẩn; F11 toàn màn hình; F5 tải lại.
+- Dữ liệu (việc cần làm, lịch, danh bạ, sổ hoá đơn, cài đặt) lưu tại %APPDATA%\VanPhongSo.
+  Nên sao lưu định kỳ trong Cài đặt → Sao lưu dữ liệu.
+
+GỠ CÀI ĐẶT
+Settings (Cài đặt Windows) → Apps (Ứng dụng) → Văn phòng số → Uninstall (Gỡ cài đặt).
+
+CẬP NHẬT
+Tải bản mới, chạy lại CaiDat.bat. Dữ liệu cũ được giữ nguyên.
