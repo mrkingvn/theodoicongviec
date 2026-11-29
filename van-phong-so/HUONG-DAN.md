@@ -1,6 +1,6 @@
 # Văn phòng số (Tân Chi Số) — hướng dẫn đưa lên mạng và sử dụng
 
-Bộ 115 công cụ văn phòng chạy hoàn toàn trên trình duyệt: PDF, Word, Excel, scan, OCR, ảnh thẻ, chuyển font TCVN3/VNI, văn bản hành chính theo Nghị định 30/2020/NĐ-CP, việc cần làm, lịch, danh bạ, hoá đơn và trợ lý AI.
+Bộ 115 công cụ văn phòng chạy hoàn toàn trên trình duyệt: PDF, Word, Excel, scan, OCR, ảnh thẻ, chuyển font TCVN3/VNI, văn bản của UBND (Nghị định 30/2020/NĐ-CP), Đảng ủy (Hướng dẫn 05-HD/VPTW), Mặt trận Tổ quốc và đoàn thể, việc cần làm, lịch, danh bạ, hoá đơn và trợ lý AI.
 
 - Không cần máy chủ riêng, không cần cơ sở dữ liệu: chỉ là các file tĩnh.
 - File người dùng xử lý **không bị tải lên đâu cả** — mọi thao tác chạy trên máy của họ.
@@ -34,10 +34,18 @@ Chép nguyên thư mục lên bất kỳ máy chủ web nào (IIS, Apache, Nginx
 - **Máy tính (Chrome, Edge):** mở địa chỉ → bấm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc vào *Cài đặt → Cài ứng dụng* trong chính ứng dụng.
 
 ## 3. Lần đầu sử dụng
-Vào **Cài đặt** để khai báo:
-- Tên cơ quan (in trên văn bản), địa danh ghi ngày tháng, ký hiệu công văn, thẩm quyền ký, chức vụ và họ tên người ký.
-- Danh sách phòng, đơn vị; đơn vị dưới cơ sở (thôn, tổ dân phố…).
-- Có sẵn mẫu nhanh: UBND xã Tân Chi (mặc định), UBND xã chung, UBND phường, doanh nghiệp.
+Vào **Cài đặt → Cơ quan, tổ chức**. Ứng dụng có sẵn ba khối của xã Tân Chi, mỗi khối một kiểu trình bày văn bản:
+
+| Khối | Thể thức văn bản | Ví dụ số, ký hiệu |
+|---|---|---|
+| UBND xã | Nghị định 30/2020/NĐ-CP (quốc hiệu, tiêu ngữ) | Số: 12/KH-UBND |
+| Đảng ủy xã | Hướng dẫn 05-HD/VPTW ngày 27/5/2026 (tiêu đề "ĐẢNG CỘNG SẢN VIỆT NAM", dấu *) | Số 05-NQ/ĐU |
+| Mặt trận Tổ quốc xã | Văn bản hành chính, Ban Thường trực ký | Số: 10/KH-MTTQ-BTT |
+
+Có thể bật thêm **Đoàn Thanh niên**, **Hội** hoặc thêm tổ chức mới (chi bộ, hội…). Mẫu Đoàn, Hội chỉ là gợi ý — đối chiếu hướng dẫn của tổ chức cấp trên.
+
+- Chọn khối đang làm việc ở thanh bên trái hoặc các nút trên trang chủ: mẫu văn bản, trợ lý AI và chữ ký sẽ theo khối đó.
+- Cơ quan khác: dùng **Đổi nhanh sang đơn vị khác** để thay "xã Tân Chi", "thành phố Bắc Ninh" bằng tên đơn vị của mình trong mọi khối, rồi sửa người ký, ký hiệu từng khối.
 
 Mỗi người dùng cài đặt riêng trên máy của mình.
 

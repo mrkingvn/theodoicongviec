@@ -17,15 +17,37 @@ TC.vnDate=(d=new Date())=>`ngày ${String(d.getDate()).padStart(2,'0')} tháng $
 TC.money=n=>Math.round(+n||0).toLocaleString('vi-VN');
 TC.num=s=>+String(s??'').replace(/\./g,'').replace(/,/g,'.').replace(/[^\d.\-]/g,'')||0;
 
-/* ---------- cấu hình cơ quan (đổi trong Cài đặt) ---------- */
-const CFG_DEF={appName:'Tân Chi Số',tagline:'Văn phòng số UBND xã',unitFull:'Ủy ban nhân dân xã Tân Chi',unitShort:'UBND xã Tân Chi',coquan:'ỦY BAN NHÂN DÂN\nXÃ TÂN CHI',chuquan:'',diadanh:'Tân Chi',address:'xã Tân Chi, thành phố Bắc Ninh',hall:'Hội trường UBND xã Tân Chi',superior:'Ủy ban nhân dân thành phố Bắc Ninh',kyhieu:'UBND-KT',authority:'TM. ỦY BAN NHÂN DÂN\nKT. CHỦ TỊCH',signerTitle:'PHÓ CHỦ TỊCH',signer:'',role:'Phó Chủ tịch UBND xã phụ trách lĩnh vực Kinh tế (tài chính, xây dựng, giao thông, công thương, nông nghiệp, đất đai, môi trường, tư pháp)',context:'Bắc Ninh là thành phố trực thuộc Trung ương; chính quyền địa phương 2 cấp, cấp trên trực tiếp là UBND và Thành ủy thành phố Bắc Ninh',units:'Văn phòng HĐND - UBND\nPhòng Kinh tế\nPhòng Văn hóa - Xã hội\nTrung tâm phục vụ hành chính công\nTrung tâm cung ứng dịch vụ sự nghiệp công',subunit:'thôn',apiKey:'',model:'claude-sonnet-5-5',setup:false};
-TC.CFG_DEF=CFG_DEF;
-const loadCfg=()=>{try{return Object.assign({},CFG_DEF,JSON.parse(localStorage.getItem('tanchi-cfg')||'{}'))}catch(e){return{...CFG_DEF}}};
-TC.C=loadCfg();
-TC.saveCfg=o=>{Object.assign(TC.C,o);try{localStorage.setItem('tanchi-cfg',JSON.stringify(TC.C))}catch(e){}};
-TC.place=()=>TC.C.unitFull.replace(/^(Ủy|Uỷ) ban nhân dân\s+/i,'');
+/* ---------- cấu hình: nhiều cơ quan, tổ chức (đổi trong Cài đặt) ---------- */
+const G_DEF={appName:'Tân Chi Số',tagline:'Văn phòng số xã Tân Chi',diadanh:'Tân Chi',address:'xã Tân Chi, thành phố Bắc Ninh',hall:'Hội trường UBND xã Tân Chi',subunit:'thôn',context:'Bắc Ninh là thành phố trực thuộc Trung ương; chính quyền địa phương 2 cấp; cấp trên trực tiếp của xã là UBND thành phố, Thành ủy Bắc Ninh',apiKey:'',model:'claude-sonnet-5-5',setup:false,cur:'ubnd'};
+const P_KEYS=['name','kind','style','unitFull','unitShort','chuquan','coquan','kyhieu','bophan','authority','signerTitle','signer','noinhan','units','role','rightTitle','mark','superior','on'];
+const P_DEF=[
+ {id:'ubnd',name:'UBND xã',kind:'cq',style:'nn',unitFull:'Ủy ban nhân dân xã Tân Chi',unitShort:'UBND xã Tân Chi',chuquan:'',coquan:'ỦY BAN NHÂN DÂN\nXÃ TÂN CHI',kyhieu:'UBND',bophan:'KT',authority:'TM. ỦY BAN NHÂN DÂN\nKT. CHỦ TỊCH|TM. ỦY BAN NHÂN DÂN\nCHỦ TỊCH|KT. CHỦ TỊCH',signerTitle:'PHÓ CHỦ TỊCH',signer:'',noinhan:'Như trên\nLưu: VT',units:'Văn phòng HĐND - UBND\nPhòng Kinh tế\nPhòng Văn hóa - Xã hội\nTrung tâm phục vụ hành chính công\nTrung tâm cung ứng dịch vụ sự nghiệp công',role:'Phó Chủ tịch UBND xã phụ trách lĩnh vực Kinh tế (tài chính, xây dựng, giao thông, công thương, nông nghiệp, đất đai, môi trường, tư pháp)',superior:'Ủy ban nhân dân thành phố Bắc Ninh',rightTitle:'',mark:'',on:true},
+ {id:'dang',name:'Đảng ủy xã',kind:'dang',style:'dang',unitFull:'Đảng ủy xã Tân Chi',unitShort:'Đảng ủy xã Tân Chi',chuquan:'ĐẢNG BỘ THÀNH PHỐ BẮC NINH',coquan:'ĐẢNG ỦY XÃ TÂN CHI',kyhieu:'ĐU',bophan:'',authority:'T/M ĐẢNG ỦY|T/M BAN THƯỜNG VỤ|K/T BÍ THƯ\nPHÓ BÍ THƯ|T/L BAN THƯỜNG VỤ',signerTitle:'BÍ THƯ',signer:'',noinhan:'Như trên\nLưu Văn phòng Đảng ủy',units:'Văn phòng Đảng ủy\nBan Xây dựng Đảng\nỦy ban Kiểm tra Đảng ủy\nCác chi bộ trực thuộc',role:'cán bộ tham mưu, giúp việc Đảng ủy xã',superior:'Ban Thường vụ Thành ủy Bắc Ninh',rightTitle:'ĐẢNG CỘNG SẢN VIỆT NAM',mark:'*',on:true},
+ {id:'mttq',name:'Mặt trận Tổ quốc xã',kind:'mt',style:'nn',unitFull:'Ủy ban Mặt trận Tổ quốc Việt Nam xã Tân Chi',unitShort:'Ủy ban MTTQ Việt Nam xã Tân Chi',chuquan:'',coquan:'ỦY BAN MTTQ VIỆT NAM\nXÃ TÂN CHI\nBAN THƯỜNG TRỰC',kyhieu:'MTTQ-BTT',bophan:'',authority:'TM. BAN THƯỜNG TRỰC|TM. ỦY BAN MẶT TRẬN TỔ QUỐC|KT. CHỦ TỊCH',signerTitle:'CHỦ TỊCH',signer:'',noinhan:'Như trên\nLưu: VT',units:'Hội Nông dân\nHội Liên hiệp Phụ nữ\nĐoàn Thanh niên\nHội Cựu chiến binh\nBan Công tác Mặt trận các thôn',role:'cán bộ Ủy ban MTTQ Việt Nam xã, phụ trách công tác Mặt trận và các tổ chức chính trị - xã hội',superior:'Ban Thường trực Ủy ban MTTQ Việt Nam thành phố Bắc Ninh',rightTitle:'',mark:'',on:true},
+ {id:'doan',name:'Đoàn Thanh niên',kind:'mt',style:'dang',unitFull:'Đoàn Thanh niên Cộng sản Hồ Chí Minh xã Tân Chi',unitShort:'Đoàn xã Tân Chi',chuquan:'',coquan:'BCH ĐOÀN XÃ TÂN CHI',kyhieu:'ĐTN',bophan:'',authority:'TM. BAN CHẤP HÀNH|TM. BAN THƯỜNG VỤ',signerTitle:'BÍ THƯ',signer:'',noinhan:'Như trên\nLưu VP',units:'Các chi đoàn trực thuộc',role:'cán bộ Đoàn xã',superior:'',rightTitle:'ĐOÀN TNCS HỒ CHÍ MINH',mark:'***',on:false},
+ {id:'hoi',name:'Hội, đoàn thể khác',kind:'mt',style:'nn',unitFull:'Hội Nông dân xã Tân Chi',unitShort:'Hội Nông dân xã Tân Chi',chuquan:'',coquan:'HỘI NÔNG DÂN\nXÃ TÂN CHI',kyhieu:'HND',bophan:'',authority:'TM. BAN THƯỜNG VỤ|TM. BAN CHẤP HÀNH',signerTitle:'CHỦ TỊCH',signer:'',noinhan:'Như trên\nLưu: VT',units:'Các chi hội trực thuộc',role:'cán bộ hội',superior:'',rightTitle:'',mark:'',on:false}];
+TC.P_DEF=P_DEF;TC.P_KEYS=P_KEYS;TC.G_DEF=G_DEF;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const loadG=()=>{let raw={};try{raw=JSON.parse(localStorage.getItem('tanchi-cfg')||'{}')}catch(e){}
+  const g=Object.assign({},clone(G_DEF),raw);
+  if(!Array.isArray(g.profiles)||!g.profiles.length){g.profiles=clone(P_DEF);
+    if(raw.unitFull){const u=g.profiles[0];['unitFull','unitShort','coquan','chuquan','authority','signerTitle','signer','units','role','superior'].forEach(k=>{if(raw[k]!=null)u[k]=raw[k]});if(raw.kyhieu){const[a,...b]=String(raw.kyhieu).split('-');u.kyhieu=a;u.bophan=b.join('-')}}}
+  g.profiles.forEach(p=>{const d=P_DEF.find(x=>x.id===p.id)||P_DEF[4];for(const k of P_KEYS)if(p[k]==null)p[k]=d[k]});
+  P_KEYS.forEach(k=>{if(k in g&&k!=='name')delete g[k]});return g};
+let G=loadG();
+const persist=()=>{try{localStorage.setItem('tanchi-cfg',JSON.stringify(G))}catch(e){}};
+TC.P=()=>G.profiles.find(p=>p.id===G.cur&&p.on!==false)||G.profiles.find(p=>p.on!==false)||G.profiles[0];
+TC.profiles=(all)=>all?G.profiles:G.profiles.filter(p=>p.on!==false);
+TC.profile=id=>G.profiles.find(p=>p.id===id);
+TC.C=new Proxy({},{get:(_,k)=>{const p=TC.P();if(typeof k==='string'&&P_KEYS.includes(k)&&p)return p[k];return G[k]},set:()=>false,has:(_,k)=>k in G||P_KEYS.includes(k)});
+TC.saveCfg=o=>{const p=TC.P();for(const[k,v]of Object.entries(o)){if(P_KEYS.includes(k)&&k!=='name')p[k]=v;else if(k!=='profiles')G[k]=v}persist()};
+TC.saveProfile=(id,o)=>{let p=TC.profile(id);if(!p){p={...clone(P_DEF[4]),id};G.profiles.push(p)}Object.assign(p,o);persist();return p};
+TC.delProfile=id=>{G.profiles=G.profiles.filter(p=>p.id!==id);if(G.cur===id)G.cur=(G.profiles[0]||{}).id;persist()};
+TC.setCur=id=>{G.cur=id;persist();document.dispatchEvent(new Event('tc-cfg'))};
+TC.place=()=>{const u=G.profiles.find(p=>p.kind==='cq')||TC.P();return u.unitFull.replace(/^(Ủy|Uỷ) ban nhân dân\s+/i,'').replace(/^Đảng ủy\s+/i,'')};
 TC.standalone=!(window.claude&&window.claude.use);
-Object.defineProperty(TC,'CTX',{get(){const C=TC.C;return `Bối cảnh: ${C.unitFull} (${C.address})${C.context?'; '+C.context:''}. Người dùng: ${C.role||'cán bộ của cơ quan'}. Các đơn vị trực thuộc: ${C.units.split('\n').filter(Boolean).join(', ')}. Không bịa số liệu, họ tên, số hiệu văn bản hay điều khoản luật không chắc chắn: chỗ chưa biết để "..." cho người dùng điền.`}});
+Object.defineProperty(TC,'CTX',{get(){const p=TC.P();const st=p.style==='dang'&&p.kind==='dang'?'Đây là cơ quan, tổ chức của Đảng: văn bản theo Hướng dẫn số 05-HD/VPTW ngày 27/5/2026 của Văn phòng Trung ương Đảng; dùng văn phong của Đảng (cấp ủy, đồng chí, chi bộ, đảng viên, lãnh đạo, chỉ đạo), không dùng quốc hiệu, tiêu ngữ.':p.kind==='mt'?'Đây là Mặt trận Tổ quốc hoặc tổ chức chính trị - xã hội: văn phong tuyên truyền, vận động, đoàn kết, giám sát và phản biện xã hội; gọi hội viên, đoàn viên, nhân dân.':'Đây là cơ quan hành chính nhà nước: văn bản theo Nghị định 30/2020/NĐ-CP.';
+  return `Bối cảnh: ${p.unitFull} (${G.address})${G.context?'; '+G.context:''}. ${st} Người dùng: ${p.role||'cán bộ của cơ quan'}. Các đơn vị liên quan: ${String(p.units||'').split('\n').filter(Boolean).join(', ')}. Không bịa số liệu, họ tên, số hiệu văn bản hay điều khoản không chắc chắn: chỗ chưa biết để "..." cho người dùng điền.`}});
 TC.uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 TC.sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -252,7 +274,7 @@ TC.layout=async(blocks,o={})=>{
   const drawBlock=(b,x0,width)=>{
     if(!b.t||b.t==='p')return drawPara(b,x0,width);
     if(b.t==='pb'){newPage();return}
-    if(b.t==='hr'){const w=width*(b.w||1);let x=x0;if((b.align||'center')==='center')x+=(width-w)/2;y-=b.before||1;page.drawLine({start:{x,y},end:{x:x+w,y},thickness:b.th||.7,color:ink});y-=b.after??5;return}
+    if(b.t==='hr'){const w=b.fit?Math.min(width,(b.fit.b?F.b:F.r).widthOfTextAtSize(NB(b.fit.text),b.fit.size)):width*(b.w||1);let x=x0;if((b.align||'center')==='center')x+=(width-w)/2;y-=b.before||1;page.drawLine({start:{x,y},end:{x:x+w,y},thickness:b.th||.7,color:ink});y-=b.after??5;return}
     if(b.t==='cols'){const need=blockH(b,width);if(y-need<M.b)newPage();const y0=y;let minY=y;const p0=page;let x=x0;
       for(const c of b.cols){y=y0;page=p0;const cw=width*c.w;for(const bb of c.blocks)drawBlock(bb,x,cw);minY=Math.min(minY,y);x+=cw}y=minY-(b.after||0);return}
     if(b.t==='img'){const im=b.im;let w=Math.min(b.w||im.width,width),h=w*im.height/im.width;if(h>PH-M.t-M.b){h=PH-M.t-M.b;w=h*im.width/im.height}
@@ -326,7 +348,7 @@ TC.docx=async(blocks,o={})=>{await TC.lib('zip');const zip=new JSZip();const med
   const run=(r,sz)=>{const parts=String(r.text??'').split('\n');return parts.map((p,k)=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${r.b?'<w:b/>':''}${r.i?'<w:i/>':''}${r.u?'<w:u w:val="single"/>':''}<w:sz w:val="${Math.round(sz*2)}"/><w:szCs w:val="${Math.round(sz*2)}"/></w:rPr>${k?'<w:br/>':''}<w:t xml:space="preserve">${xe(p)}</w:t></w:r>`).join('')};
   const para=(b,cw)=>{const sz=b.size||fs;const jc={center:'center',right:'right',justify:'both',left:'left'}[b.align||'left'];
     return `<w:p><w:pPr><w:spacing w:before="${Math.round((b.before||0)*20)}" w:after="${Math.round((b.after??sz*.4)*20)}" w:line="${Math.round(240*(b.lh||1.15))}" w:lineRule="auto"/>${b.indent?`<w:ind w:firstLine="${Math.round(b.indent*20)}"/>`:''}<w:jc w:val="${jc}"/></w:pPr>${runsOf(b).map(r=>run(r,sz)).join('')}</w:p>`};
-  const hr=(b,cw)=>{const w=cw*(b.w||1);const side=Math.max(0,Math.round((cw-w)/2));return `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="${Math.round((b.after??4)*20)}" w:line="120" w:lineRule="exact"/><w:ind w:left="${side}" w:right="${side}"/></w:pPr></w:p>`};
+  const hr=(b,cw)=>{const w=b.fit?Math.min(cw,String(b.fit.text).length*b.fit.size*(b.fit.b?11.8:11)):cw*(b.w||1);const side=Math.max(0,Math.round((cw-w)/2));return `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="${Math.round((b.after??4)*20)}" w:line="120" w:lineRule="exact"/><w:ind w:left="${side}" w:right="${side}"/></w:pPr></w:p>`};
   const img=async(b,cw)=>{const id='rIdImg'+(media.length+1);const ext=b.png?'png':'jpeg';media.push({id,name:`image${media.length+1}.${ext}`,bytes:b.bytes,ext});
     let wpt=b.w||300,hpt=b.h||(b.ratio?wpt*b.ratio:wpt*.75);if(wpt*20>cw){const s=cw/20/wpt;wpt*=s;hpt*=s}const cx=Math.round(wpt*12700),cy=Math.round(hpt*12700);const n=media.length;
     return `<w:p><w:pPr><w:jc w:val="${b.align==='left'?'left':b.align==='right'?'right':'center'}"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Hinh ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="Hinh ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`};

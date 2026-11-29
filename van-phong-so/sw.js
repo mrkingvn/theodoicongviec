@@ -1,5 +1,5 @@
 /* Service worker: chạy không cần mạng */
-const CACHE='vps-b124a7fa0b';
+const CACHE='vps-a73982304f';
 const FILES=["./", "fonts/BeVietnam-Bold.ttf", "fonts/Tinos-Bold.ttf", "fonts/Tinos-Italic.ttf", "fonts/Tinos-Regular.ttf", "fonts/bvp-400.woff", "fonts/bvp-500.woff", "fonts/bvp-600.woff", "fonts/bvp-700.woff", "icons/apple-180.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "index.html", "js/app.js", "js/core.js", "js/settings.js", "js/t-ai.js", "js/t-conv.js", "js/t-fin.js", "js/t-office.js", "js/t-pdf.js", "js/t-scan.js", "js/t-util.js", "js/t-work.js", "lib/JsBarcode.all.min.js", "lib/fontkit.min.js", "lib/heic2any.min.js", "lib/jsQR.js", "lib/jszip.min.js", "lib/mammoth.browser.min.js", "lib/pdf-lib.min.js", "lib/pdf.min.js", "lib/pdf.worker.min.js", "lib/qrcode.js", "lib/xlsx.full.min.js", "manifest.webmanifest"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
