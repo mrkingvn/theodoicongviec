@@ -1,6 +1,6 @@
 # Văn phòng số (Tân Chi Số) — hướng dẫn đưa lên mạng và sử dụng
 
-Bộ 115 công cụ văn phòng chạy hoàn toàn trên trình duyệt: PDF, Word, Excel, scan, OCR, ảnh thẻ, chuyển font TCVN3/VNI, văn bản của UBND (Nghị định 30/2020/NĐ-CP), Đảng ủy (Hướng dẫn 05-HD/VPTW), Mặt trận Tổ quốc và đoàn thể, việc cần làm, lịch, danh bạ, hoá đơn và trợ lý AI.
+Bộ 115 công cụ văn phòng chạy hoàn toàn trên trình duyệt: PDF, Word, Excel, scan, OCR, ảnh thẻ, chuyển font TCVN3/VNI, văn bản của UBND, HĐND (Nghị định 30/2020/NĐ-CP), Đảng ủy (Hướng dẫn 05-HD/VPTW), Mặt trận Tổ quốc và đoàn thể, việc cần làm, lịch, danh bạ, hoá đơn và trợ lý AI.
 
 - Không cần máy chủ riêng, không cần cơ sở dữ liệu: chỉ là các file tĩnh.
 - File người dùng xử lý **không bị tải lên đâu cả** — mọi thao tác chạy trên máy của họ.
@@ -34,11 +34,12 @@ Chép nguyên thư mục lên bất kỳ máy chủ web nào (IIS, Apache, Nginx
 - **Máy tính (Chrome, Edge):** mở địa chỉ → bấm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc vào *Cài đặt → Cài ứng dụng* trong chính ứng dụng.
 
 ## 3. Lần đầu sử dụng
-Vào **Cài đặt → Cơ quan, tổ chức**. Ứng dụng có sẵn ba khối của xã Tân Chi, mỗi khối một kiểu trình bày văn bản:
+Vào **Cài đặt → Cơ quan, tổ chức**. Ứng dụng có sẵn bốn khối của xã Tân Chi, mỗi khối một kiểu trình bày văn bản:
 
 | Khối | Thể thức văn bản | Ví dụ số, ký hiệu |
 |---|---|---|
 | UBND xã | Nghị định 30/2020/NĐ-CP (quốc hiệu, tiêu ngữ) | Số: 12/KH-UBND |
+| HĐND xã | Nghị định 30/2020/NĐ-CP; nghị quyết kỳ họp có dòng khóa, kỳ họp, "QUYẾT NGHỊ:" | Số: 15/NQ-HĐND, 01/BC-TTHĐND, 02/BC-BKTNS |
 | Đảng ủy xã | Hướng dẫn 05-HD/VPTW ngày 27/5/2026 (tiêu đề "ĐẢNG CỘNG SẢN VIỆT NAM", dấu *) | Số 05-NQ/ĐU |
 | Mặt trận Tổ quốc xã | Văn bản hành chính, Ban Thường trực ký | Số: 10/KH-MTTQ-BTT |
 
