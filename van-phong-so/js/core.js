@@ -37,7 +37,8 @@ const loadG=()=>{let raw={};try{raw=JSON.parse(localStorage.getItem('tanchi-cfg'
   g.profiles.forEach(p=>{const d=P_DEF.find(x=>x.id===p.id)||P_DEF.find(x=>x.id==='hoi');for(const k of P_KEYS)if(p[k]==null)p[k]=d[k]});
   P_KEYS.forEach(k=>{if(k in g&&k!=='name')delete g[k]});return g};
 let G=loadG();
-const persist=()=>{try{localStorage.setItem('tanchi-cfg',JSON.stringify(G))}catch(e){}};
+const SK='tanchi-skey';try{if(G.keySession&&!G.apiKey)G.apiKey=sessionStorage.getItem(SK)||''}catch(e){}
+const persist=()=>{try{if(G.keySession){sessionStorage.setItem(SK,G.apiKey||'');localStorage.setItem('tanchi-cfg',JSON.stringify({...G,apiKey:''}))}else{sessionStorage.removeItem(SK);localStorage.setItem('tanchi-cfg',JSON.stringify(G))}}catch(e){}};
 TC.P=()=>G.profiles.find(p=>p.id===G.cur&&p.on!==false)||G.profiles.find(p=>p.on!==false)||G.profiles[0];
 TC.profiles=(all)=>all?G.profiles:G.profiles.filter(p=>p.on!==false);
 TC.profile=id=>G.profiles.find(p=>p.id===id);
