@@ -28,7 +28,7 @@ service cloud.firestore {
     // Quản trị khởi tạo: tài khoản Google có UID dưới đây (tự tạo cấu hình khi đăng nhập lần đầu).
     match /cau-hinh/chung {
       allow get: if true;
-      allow create: if signed() && request.auth.uid == 'UID_QUAN_TRI_KHOI_TAO'
+      allow create: if signed() && request.auth.uid == 'kbPOfB0utUg6V9RMV3GBl8M9Jg22'
         && request.resource.data.quanTri == [request.auth.token.email];
       allow update: if isAdmin();
       allow delete, list: if false;
