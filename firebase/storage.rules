@@ -1,0 +1,15 @@
+rules_version = '2';
+// File kết quả hoàn thành công việc: được tải lên mới (tối đa 15 MB) và mở xem;
+// không liệt kê, không ghi đè, không xoá.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /ket-qua/{file} {
+      allow get: if true;
+      allow create: if request.resource.size < 15 * 1024 * 1024;
+      allow list, update, delete: if false;
+    }
+    match /{all=**} {
+      allow read, write: if false;
+    }
+  }
+}

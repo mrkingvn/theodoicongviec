@@ -351,6 +351,7 @@ select.status-select{
      ============================================================ -->
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -912,6 +913,7 @@ function subscribeRealtime(){
     }
   }, err=>{
     console.error('Lỗi kết nối realtime:', err);
+    if(window.TCX && TCX.onLoadError && TCX.onLoadError(err)) return;
     document.getElementById('app').innerHTML =
       '<div class="empty-state"><div class="big">Không kết nối được máy chủ dữ liệu dùng chung</div>'+
       'Kiểm tra cấu hình Firebase và Quy tắc bảo mật Firestore (xem hướng dẫn triển khai).</div>';
@@ -2801,7 +2803,7 @@ function renderDeptTableOnly(deptId){
 /* ============================================================
    INIT
    ============================================================ */
-(async function init(){
+async function init(){
   if(CONFIG_CHUA_SET){
     document.getElementById('app').innerHTML =
       '<div class="empty-state"><div class="big">Chưa cấu hình máy chủ dữ liệu dùng chung</div>'+
@@ -2815,6 +2817,7 @@ function renderDeptTableOnly(deptId){
     return;
   }
   try{
+    if(window.TCX && TCX.ready) await TCX.ready();
     const snap = await docRef.get();
     let needSave = false;
     if(snap.exists){
@@ -2830,14 +2833,18 @@ function renderDeptTableOnly(deptId){
     render();
     subscribeRealtime();
     recordVisit();
+    if(window.TCX && TCX.afterInit) TCX.afterInit();
   }catch(e){
     console.error(e);
+    if(window.TCX && TCX.onLoadError && TCX.onLoadError(e)) return;
     document.getElementById('app').innerHTML =
       '<div class="empty-state"><div class="big">Không kết nối được máy chủ dữ liệu dùng chung</div>'+
       'Kiểm tra: (1) cấu hình FIREBASE_CONFIG đã đúng chưa, (2) đã bật Cloud Firestore trong dự án Firebase chưa, '+
       '(3) Quy tắc bảo mật (Rules) đã cho phép đọc/ghi chưa. Xem "Hướng dẫn triển khai" đi kèm.</div>';
   }
-})();
+}
+window.addEventListener('DOMContentLoaded', init);
 </script>
+<script src="mo-rong.js?v=1"></script>
 </body>
 </html>

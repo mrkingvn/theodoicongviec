@@ -17,6 +17,7 @@ TC.ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 TC.cat('pdf','PDF Center','doc','Ghép, tách, sắp xếp, ký, đóng dấu, bôi đen, kiểm tra');
 TC.cat('conv','Chuyển đổi','conv','PDF ↔ Word, Excel, PowerPoint, ảnh; nén, tối ưu');
 TC.cat('office','Tài liệu văn phòng','word','Văn bản UBND, HĐND, Đảng ủy, Mặt trận; Word, Excel, mẫu biểu');
+TC.cat('guide','Cẩm nang & Hướng dẫn','book','Sổ tay nghiệp vụ, cách triển khai, checklist hồ sơ, hỏi đáp');
 TC.cat('scan','Scan & Số hoá','scan','Chụp giấy tờ, OCR, CCCD, bảng → Excel, QR');
 TC.cat('ai','Công cụ AI','ai','Sửa lỗi, tóm tắt, dịch, soạn công văn, biên bản họp');
 TC.cat('work','Công việc','check','Việc cần làm, lịch, ghi chú, danh bạ');

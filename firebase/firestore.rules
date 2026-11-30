@@ -1,0 +1,91 @@
+rules_version = '2';
+// Quy tắc bảo mật Firestore — app "Theo dõi & đôn đốc công việc" xã Tân Chi
+// Chế độ CHUYỂN TIẾP (batBuoc=false): dùng như cũ, ai có địa chỉ trang vẫn xem/sửa được dữ liệu chính,
+//   nhưng không xoá được dữ liệu, không ghi đè rỗng, không dùng kho vào việc khác.
+// Chế độ BẮT BUỘC (batBuoc=true, quản trị bật trong app): chỉ tài khoản Google đã duyệt mới đọc/ghi.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function cfgPath() { return /databases/$(database)/documents/cau-hinh/chung; }
+    function enforce() { return exists(cfgPath()) && get(cfgPath()).data.batBuoc == true; }
+    function isAdmin() { return signed() && exists(cfgPath()) && request.auth.token.email in get(cfgPath()).data.quanTri; }
+    function mePath() { return /databases/$(database)/documents/nguoi-dung/$(request.auth.uid); }
+    function approved() { return signed() && exists(mePath()) && get(mePath()).data.trangThai == 'duyet'; }
+    function canUse() { return !enforce() || approved(); }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function owner() { return signed() && resource.data.uid == request.auth.uid; }
+
+    // Dữ liệu chính (công việc, cán bộ, nhật ký)
+    match /ubnd-tanchi/kpi-data {
+      allow get: if canUse();
+      allow create, update: if canUse()
+        && request.resource.data.tasks is list
+        && request.resource.data.staff is list;
+      allow delete, list: if false;
+    }
+
+    // Cấu hình: ai cũng đọc được (để biết có bắt buộc đăng nhập không); chỉ quản trị sửa.
+    // Quản trị khởi tạo: tài khoản Google có UID dưới đây (tự tạo cấu hình khi đăng nhập lần đầu).
+    match /cau-hinh/chung {
+      allow get: if true;
+      allow create: if signed() && request.auth.uid == 'UID_QUAN_TRI_KHOI_TAO'
+        && request.resource.data.quanTri == [request.auth.token.email];
+      allow update: if isAdmin();
+      allow delete, list: if false;
+    }
+
+    // Tài khoản người dùng
+    match /nguoi-dung/{uid} {
+      allow get: if signed() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signed() && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && ((request.resource.data.trangThai == 'cho' && request.resource.data.staffId == '') || isAdmin());
+      allow update: if isAdmin()
+        || (signed() && request.auth.uid == uid
+            && onlyChanged(['may', 'lanCuoi', 'thuHoi', 'hoTen', 'ghiChu', 'deXuatStaffId']));
+      allow delete: if isAdmin();
+    }
+
+    // Nhật ký mở trang
+    match /truy-cap/{id} {
+      allow read: if !enforce() || isAdmin();
+      allow create: if canUse()
+        && request.resource.data.keys().hasOnly(['who', 'dept', 'khach', 'ts', 'tsStr', 'may', 'uid'])
+        && request.resource.data.who is string && request.resource.data.who.size() < 120;
+      allow update, delete: if false;
+    }
+
+    // Bộ đếm lượt truy cập theo ngày và tổng
+    match /thong-ke/{d} {
+      allow read: if canUse();
+      allow create, update: if canUse()
+        && request.resource.data.keys().hasOnly(['ngay', 'n', 'theo'])
+        && request.resource.data.n is int;
+      allow delete: if false;
+    }
+
+    // Bảng tin nội bộ
+    match /bang-tin/{id} {
+      allow read: if canUse();
+      allow create: if canUse()
+        && request.resource.data.tieuDe is string && request.resource.data.tieuDe.size() < 300
+        && request.resource.data.noiDung is string && request.resource.data.noiDung.size() < 20000;
+      allow update: if canUse() && (onlyChanged(['daXem']) || isAdmin() || owner());
+      allow delete: if isAdmin() || owner() || !enforce();
+    }
+
+    // Báo cáo về một mối
+    match /bao-cao/{id} {
+      allow read: if canUse();
+      allow create: if canUse() && request.resource.data.muc is list && request.resource.data.muc.size() <= 12;
+      allow update: if canUse() && (onlyChanged(['traLoi']) || isAdmin() || owner());
+      allow delete: if isAdmin() || owner() || !enforce();
+    }
+
+    // Mọi đường dẫn khác: cấm
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
