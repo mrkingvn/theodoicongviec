@@ -319,8 +319,8 @@ async function loadVisits(){
     TCX.visits=q.docs.map(d=>d.data());
     const from=todayKey(new Date(Date.now()-29*864e5));
     const q2=await db.collection('thong-ke').where('ngay','>=',from).get();
-    TCX.days=q2.docs.map(d=>d.data()).filter(x=>x.ngay&&x.ngay!=='tong'&&x.ngay>=from).sort((a,b)=>a.ngay.localeCompare(b.ngay));
-    try{const t=await db.doc('vps-thong-ke/tong').get();const c=await db.doc('vps-thong-ke/cong-cu').get();const q3=await db.collection('vps-thong-ke').where('ngay','>=',from).get();TCX.vps={tong:t.exists?t.data().n:0,cc:(c.exists&&c.data().c)||{},d30:q3.docs.map(d=>d.data()).filter(x=>x.ngay>=from).reduce((s,x)=>s+(x.n||0),0)}}catch(e){console.warn('vps',e)}
+    TCX.days=q2.docs.map(d=>d.data()).filter(x=>x.ngay&&/^\d{4}-/.test(x.ngay)&&x.ngay>=from).sort((a,b)=>a.ngay.localeCompare(b.ngay));
+    try{const t=await db.doc('thong-ke/vps-tong').get();const c=await db.doc('thong-ke/vps-cong-cu').get();const q3=await db.collection('thong-ke').where('ngay','>=','0vps-'+from).where('ngay','<=','0vps-'+todayKey()).get();TCX.vps={tong:t.exists?t.data().n:0,cc:(c.exists&&c.data().theo)||{},d30:q3.docs.reduce((s,d)=>s+(d.data().n||0),0)}}catch(e){console.warn('vps',e)}
     if(uiTab==='thongke')softRender(true);
   }catch(e){console.warn('visits',e)}
 }

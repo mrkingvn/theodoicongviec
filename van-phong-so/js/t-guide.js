@@ -3,7 +3,7 @@
 'use strict';
 const {$,$$,esc,el,field:F}=TC;
 const add=o=>TC.add({cat:'guide',...o});
-const KHOI={cq:'UBND & chuyên môn',hd:'HĐND',dang:'Đảng ủy',mt:'Mặt trận & đoàn thể'};
+const KHOI={dang:'Đảng ủy',hd:'HĐND',cq:'UBND & chuyên môn',mt:'UBMTTQ & đoàn thể'};
 const RASOAT_NGAY=180;
 const NOTE_CC='Tên văn bản để tra cứu nhanh. Trước khi áp dụng, đối chiếu bản hiện hành (đã sửa đổi, bổ sung) trên Cơ sở dữ liệu quốc gia về văn bản pháp luật và văn bản hướng dẫn của cấp trên.';
 
@@ -122,7 +122,7 @@ const BASE=[
 
 /* ---------- nạp dữ liệu theo đơn vị ---------- */
 const GD=window.TC_GUIDE_DATA||{DV:[],P:[],MAP:{},KHUNG:{}};
-BASE.forEach(p=>{if(!p.dv)p.dv=GD.MAP[p.id]||''});BASE.push(...GD.P);
+BASE.forEach(p=>{p.dv=GD.MAP[p.id]||p.dv||'';Object.assign(p,(GD.EXTRA||{})[p.id]||{})});BASE.push(...GD.P);
 const DV=GD.DV;const dvName=id=>(DV.find(d=>d.id===id)||{}).ten||'';
 const dvOpts=(sel,all)=>(all?`<option value="">Tất cả cơ quan, đơn vị</option>`:'')+Object.entries(KHOI).map(([k,v])=>`<optgroup label="${esc(v)}">${all?`<option value="k:${k}" ${sel==='k:'+k?'selected':''}>— Cả khối ${esc(v)}</option>`:''}${DV.filter(d=>d.khoi===k).map(d=>`<option value="${d.id}" ${sel===d.id?'selected':''}>${esc(d.ten)}</option>`).join('')}</optgroup>`).join('');
 TC.guideUnits=DV;
@@ -144,6 +144,7 @@ const CSS=`.cn-list{display:grid;gap:10px}.cn-it{display:flex;gap:12px;align-ite
 .cn-bar{height:8px;border-radius:5px;background:var(--tint);overflow:hidden}.cn-bar i{display:block;height:100%;background:var(--red)}
 .tk-tb{width:100%;min-width:680px;border-collapse:collapse}.tk-tb td,.tk-tb th{border:1px solid var(--line);padding:6px;vertical-align:top;font-size:14px}.tk-tb input,.tk-tb textarea{width:100%;border:0;background:transparent;font:inherit;color:inherit;min-height:0;padding:2px}
 .tour-tip{position:fixed;z-index:9999;max-width:320px;background:var(--card);color:var(--ink);border:2px solid var(--red);border-radius:14px;padding:14px;box-shadow:0 10px 30px #0004}.tour-hi{outline:3px solid var(--gold)!important;outline-offset:3px;border-radius:10px;position:relative;z-index:9998}
+.cn-vd{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:var(--card)}.cn-vd summary{cursor:pointer}.cn-vd pre{white-space:pre-wrap;font-family:var(--serif,Tinos,serif);font-size:15px;line-height:1.55;background:var(--tint);padding:12px;border-radius:10px;max-height:420px;overflow:auto}.cn-bm{margin-bottom:14px}
 .faq details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:var(--card)}.faq summary{font-weight:600;cursor:pointer}`;
 const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
 
@@ -152,8 +153,8 @@ add({id:'camnang',name:'Sổ tay nghiệp vụ',desc:'Quy trình từng việc t
   r.innerHTML='';const box=el(`<div><div class="panel"><div class="row"><input type="search" id="cn-s" placeholder="Tìm việc: đất đai, kết nạp đảng, kỳ họp…" style="flex:1;min-width:200px"><select id="cn-k" style="max-width:100%">${dvOpts('',1)}</select><button class="btn alt sm" id="cn-new" type="button">+ Thêm trang</button><button class="btn alt sm" id="cn-exp" type="button">Chia sẻ (xuất file)</button><label class="btn alt sm" for="cn-imp">Nhập file</label><input type="file" id="cn-imp" accept=".json" hidden></div><p class="note">${esc(NOTE_CC)}</p></div><div id="cn-v" style="margin-top:14px"></div><div class="outw"></div></div>`);r.append(box);
   const q=s=>$(s,box);const res=TC.out(q('.outw'));res.tool='Sổ tay nghiệp vụ';
   const pk=TC.P().kind;if(KHOI[pk])q('#cn-k').value='k:'+pk;
-  const card=p=>`<button class="cn-it" type="button" data-id="${esc(p.id)}"><span class="ic">${TC.ic('book')}</span><span><b>${esc(p.ten)}</b><small>${esc(p.lv)} · ${(p.b||[]).length} bước · ${(p.ck||[]).length} giấy tờ${p.chung?' · <span class="cn-tag">kho chung</span>':''}${p.sua?' · <span class="cn-tag">đơn vị đã sửa</span>':''}${old(p)?' · <span class="cn-tag cn-warn">cần rà soát căn cứ</span>':''}</small></span></button>`;
-  const intro=d=>`<div class="panel" style="margin-bottom:12px"><h2 style="margin:0 0 6px">${esc(d.ten)}</h2><p>${esc(d.gt)}</p><h3>Nhiệm vụ trọng tâm</h3><ul>${d.nv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Việc định kỳ</h3><div style="overflow:auto"><table class="tk-tb" style="min-width:520px"><tr><th>Tần suất</th><th>Việc</th><th>Thời điểm</th></tr>${d.dk.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table></div><div class="row" style="margin-top:8px"><a class="btn alt sm" href="#t-dinhky">Mở Lịch việc định kỳ</a></div><p class="note">Nội dung khái quát để tham khảo; đơn vị điều chỉnh theo quy chế làm việc và quyết định phân công của mình.</p></div>`;
+  const card=p=>`<button class="cn-it" type="button" data-id="${esc(p.id)}"><span class="ic">${TC.ic('book')}</span><span><b>${esc(p.ten)}</b><small>${esc(p.lv)} · ${(p.b||[]).length} bước · ${(p.ck||[]).length} giấy tờ${(p.vd||[]).length?' · <span class="cn-tag">có văn bản mẫu</span>':''}${(p.bm||[]).length?' · <span class="cn-tag">có biểu mẫu</span>':''}${p.chung?' · <span class="cn-tag">kho chung</span>':''}${p.sua?' · <span class="cn-tag">đơn vị đã sửa</span>':''}${old(p)?' · <span class="cn-tag cn-warn">cần rà soát căn cứ</span>':''}</small></span></button>`;
+  const intro=d=>`<div class="panel" style="margin-bottom:12px"><h2 style="margin:0 0 6px">${esc(d.ten)}</h2><p>${esc(d.gt)}</p>${d.cc?`<p class="note">Căn cứ: ${esc(d.cc)}.</p>`:''}<h3>Nhiệm vụ trọng tâm</h3><ul>${d.nv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Việc định kỳ</h3><div style="overflow:auto"><table class="tk-tb" style="min-width:520px"><tr><th>Tần suất</th><th>Việc</th><th>Thời điểm</th></tr>${d.dk.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table></div><div class="row" style="margin-top:8px"><a class="btn alt sm" href="#t-dinhky">Mở Lịch việc định kỳ</a></div><p class="note">Nội dung khái quát để tham khảo; đơn vị điều chỉnh theo quy chế làm việc và quyết định phân công của mình.</p></div>`;
   const list=async()=>{const all=await pages();const k=norm(q('#cn-s').value.trim()),f=q('#cn-k').value;
     const inF=p=>!f||(f.startsWith('k:')?p.khoi===f.slice(2):p.dv===f);
     const L=all.filter(p=>inF(p)&&(!k||norm(pageText(p)).includes(k)));
@@ -170,9 +171,14 @@ add({id:'camnang',name:'Sổ tay nghiệp vụ',desc:'Quy trình từng việc t
      <h3>Các bước thực hiện</h3><ol class="cn-steps">${(p.b||[]).map(s=>`<li><span><b>${esc(s.viec)}</b><small>👤 ${esc(s.ai)} · ⏱ ${esc(s.han)}</small></span></li>`).join('')}</ol>
      <h3 style="margin-top:16px">Hồ sơ cần có</h3><ul>${(p.ck||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
      ${(p.loi||[]).length?`<h3>Lỗi hay gặp</h3><ul>${p.loi.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
-     ${(p.mau||[]).length?`<h3>Mẫu văn bản</h3><div class="row">${p.mau.map((m,i)=>`<button class="btn sm" type="button" data-m="${i}">${esc(m[1])}</button>`).join('')}</div><p class="note">Mở trong công cụ Văn bản hành chính, đúng thể thức của khối ${esc(KHOI[p.khoi]||'')}.</p>`:''}</div>`;
+     ${(p.mau||[]).length?`<h3>Mẫu văn bản</h3><div class="row">${p.mau.map((m,i)=>`<button class="btn sm" type="button" data-m="${i}">${esc(m[1])}</button>`).join('')}</div><p class="note">Mở trong công cụ Văn bản hành chính, đúng thể thức của khối ${esc(KHOI[p.khoi]||'')}.</p>`:''}
+     ${(p.vd||[]).length?`<h3>Văn bản mẫu điền sẵn</h3>${p.vd.map((v,i)=>`<details class="cn-vd"><summary><b>${esc(v.ten)}</b> <small class="note">${esc(v.ty||'')}</small></summary><pre>${esc(v.nd)}</pre><div class="row"><button class="btn sm" type="button" data-vd="${i}">Soạn văn bản từ mẫu này</button><button class="btn alt sm" type="button" data-vc="${i}">Sao chép nội dung</button></div></details>`).join('')}<p class="note">Thay các chỗ "…" bằng số liệu thật; căn cứ ghi trong mẫu cần đối chiếu bản hiện hành.</p>`:''}
+     ${(p.bm||[]).length?`<h3>Biểu mẫu</h3>${p.bm.map((b,i)=>`<div class="cn-bm"><b>${esc(b.ten)}</b><div style="overflow:auto"><table class="tk-tb" style="min-width:560px"><tr>${b.cot.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${(b.vd||[]).map(r=>`<tr>${b.cot.map((c,j)=>`<td>${esc(r[j]??'')}</td>`).join('')}</tr>`).join('')}</table></div><button class="btn alt sm" type="button" data-bm="${i}" style="margin-top:6px">Tải biểu Excel</button></div>`).join('')}`:''}</div>`;
     q('#cn-back').onclick=list;
     $$('[data-m]',q('#cn-v')).forEach(b=>b.onclick=()=>openMau(p,p.mau[+b.dataset.m]));
+    $$('[data-vd]',q('#cn-v')).forEach(b=>b.onclick=()=>{const v=p.vd[+b.dataset.vd];const pf=TC.profiles().find(x=>x.kind===p.khoi)||TC.P();TC.prefill={profile:pf.id,loai:v.loai||'CV',trichyeu:v.ty||'',noidung:v.nd||''};TC.go('vbhc')});
+    $$('[data-vc]',q('#cn-v')).forEach(b=>b.onclick=()=>TC.copy(p.vd[+b.dataset.vc].nd,b));
+    $$('[data-bm]',q('#cn-v')).forEach(b=>b.onclick=()=>TC.busy(b,async()=>{const m=p.bm[+b.dataset.bm];res.clear();res.file(TC.clean(m.ten)+'.xlsx',await TC.xlsxBlob([{name:'Biểu',rows:[[m.ten.toUpperCase()],[TC.P().unitFull||''],[],m.cot,...(m.vd||[]).map(r=>m.cot.map((c,j)=>r[j]??'')),...Array.from({length:15},()=>m.cot.map(()=>''))],cols:m.cot.map(c=>Math.max(8,Math.min(40,c.length+4)))}]))},res));
     q('#cn-ck').onclick=()=>{TC.ckSeed=p.id;TC.go('checklist')};
     q('#cn-tk').onclick=()=>{TC.tkSeed=p;TC.go('trienkhai')};
     q('#cn-ed').onclick=()=>edit(p);
@@ -321,7 +327,7 @@ const TOUR=[
  ['#nav','Menu chính','Trang chủ, tất cả công cụ, tài liệu của bạn, trợ lý AI và Cài đặt. Trên điện thoại bấm nút ☰ để mở.'],
  ['#hs','Tìm công cụ','Gõ việc cần làm, ví dụ "ghép pdf", "giấy mời", "đất đai" — kết quả hiện ngay.'],
  ['.grid.cats','Nhóm công cụ','Mỗi ô là một nhóm: PDF, Chuyển đổi, Văn bản, Scan, AI, Cẩm nang… Bấm để xem các công cụ trong nhóm.'],
- ['.pfchips','Đổi cơ quan ban hành','Nếu dùng cho nhiều cơ quan (UBND, HĐND, Đảng ủy, Mặt trận), bấm để chuyển — mẫu văn bản đổi theo.'],
+ ['.pfchips','Đổi cơ quan ban hành','Nếu dùng cho nhiều cơ quan (Đảng ủy, HĐND, UBND, UBMTTQ), bấm để chuyển — mẫu văn bản đổi theo.'],
  ['a[data-h="cai-dat"]','Cài đặt','Nhập tên đơn vị, người ký, khoá AI; sao lưu dữ liệu; cài lên máy để dùng không cần mạng.']];
 function tour(i=0){
   $$('.tour-hi').forEach(x=>x.classList.remove('tour-hi'));$$('.tour-tip').forEach(x=>x.remove());

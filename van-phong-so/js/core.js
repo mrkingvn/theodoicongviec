@@ -40,7 +40,8 @@ let G=loadG();
 const SK='tanchi-skey';try{if(G.keySession&&!G.apiKey)G.apiKey=sessionStorage.getItem(SK)||''}catch(e){}
 const persist=()=>{try{if(G.keySession){sessionStorage.setItem(SK,G.apiKey||'');localStorage.setItem('tanchi-cfg',JSON.stringify({...G,apiKey:''}))}else{sessionStorage.removeItem(SK);localStorage.setItem('tanchi-cfg',JSON.stringify(G))}}catch(e){}};
 TC.P=()=>G.profiles.find(p=>p.id===G.cur&&p.on!==false)||G.profiles.find(p=>p.on!==false)||G.profiles[0];
-TC.profiles=(all)=>all?G.profiles:G.profiles.filter(p=>p.on!==false);
+const KORD={dang:0,hd:1,cq:2,mt:3};const kSort=l=>l.map((p,i)=>[p,i]).sort((a,b)=>((KORD[a[0].kind]??9)-(KORD[b[0].kind]??9))||(a[1]-b[1])).map(x=>x[0]);TC.KORD=KORD;
+TC.profiles=(all)=>kSort(all?G.profiles:G.profiles.filter(p=>p.on!==false));
 TC.profile=id=>G.profiles.find(p=>p.id===id);
 TC.C=new Proxy({},{get:(_,k)=>{const p=TC.P();if(typeof k==='string'&&P_KEYS.includes(k)&&p)return p[k];return G[k]},set:()=>false,has:(_,k)=>k in G||P_KEYS.includes(k)});
 TC.saveCfg=o=>{const p=TC.P();for(const[k,v]of Object.entries(o)){if(P_KEYS.includes(k)&&k!=='name')p[k]=v;else if(k!=='profiles')G[k]=v}persist()};

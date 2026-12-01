@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const {$,$$,esc,el,field:F}=TC;
-const KIND={cq:'UBND (hành chính)',hd:'HĐND',dang:'Đảng',mt:'Mặt trận, đoàn thể'};
+const KIND={dang:'Đảng',hd:'HĐND',cq:'UBND (hành chính)',mt:'Mặt trận, đoàn thể'};
 const PF=[['name','Tên gọi ngắn trong ứng dụng'],['unitFull','Tên đầy đủ (viết thường)','VD: Đảng ủy xã Tân Chi'],['unitShort','Tên viết tắt','VD: Đảng ủy xã Tân Chi'],
  ['chuquan','Cơ quan cấp trên ghi trên văn bản (dòng trên, chữ thường đứng)','VD: ĐẢNG BỘ THÀNH PHỐ BẮC NINH'],['coquan','Tên cơ quan ban hành trên văn bản (in hoa, mỗi dòng một dòng)','',2],
  ['kyhieu','Ký hiệu cơ quan','UBND / ĐU / MTTQ-BTT'],['bophan','Ký hiệu bộ phận soạn thảo (công văn)','VD: KT'],

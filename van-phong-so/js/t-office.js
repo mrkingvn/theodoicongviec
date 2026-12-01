@@ -63,7 +63,7 @@ TC.vbhc=async(v)=>{const p=v.profile||TC.P();const dang=p.style==='dang';const T
   B.push({text:' ',size:6,after:4});B.push({t:'cols',cols:[{w:.48,blocks:nl},{w:.52,blocks:sig}],before:6});
   return B};
 TC.prefill=null;
-const KIND_NAME={cq:'UBND',hd:'HĐND',dang:'Đảng',mt:'Mặt trận, đoàn thể'};
+const KIND_NAME={dang:'Đảng ủy',hd:'HĐND',cq:'UBND',mt:'UBMTTQ, đoàn thể'};
 add({id:'vbhc',name:'Soạn văn bản',desc:'Văn bản của UBND, HĐND (Nghị định 30), Đảng ủy (Hướng dẫn 05-HD/VPTW), Mặt trận, đoàn thể — xuất Word và PDF',icon:'doc',hot:1,kw:'van ban hanh chinh cong van quyet dinh nghi quyet dang uy mat tran',open(r){
   const profs=TC.profiles();
   r.innerHTML='';const f=el(`<div class="two"><div class="panel">
@@ -160,7 +160,7 @@ const MAU=()=>{const S=TC.C.subunit,H=TC.C.hall;const pr=id=>TC.profile(id)||{};
  {k:'mt',n:'Giấy mời của Mặt trận',loai:'GM',ty:'dự hội nghị ...',nd:'Ban Thường trực '+un(M)+' trân trọng kính mời: ...\nTới dự: Hội nghị ...\nThời gian: ... giờ ... phút, ngày ... tháng ... năm ...\nĐịa điểm: ...',nn:'Như trên\nLưu: VT'}]};
 TC.MAU=MAU;
 const firstOf=k=>{const c=TC.P();if(c.kind===k)return c.id;const p=TC.profiles().find(x=>x.kind===k);return p?p.id:null};
-add({id:'mau',name:'Mẫu văn bản',desc:'Mẫu của UBND, HĐND, Đảng ủy, Mặt trận: giấy mời, nghị quyết, thông báo kết luận, kế hoạch giám sát, biên bản…',icon:'stack',hot:1,open(r){const kinds=['cq','hd','dang','mt'].filter(k=>firstOf(k));let cur=kinds.includes(TC.P().kind)?TC.P().kind:kinds[0];
+add({id:'mau',name:'Mẫu văn bản',desc:'Mẫu của Đảng ủy, HĐND, UBND, UBMTTQ: giấy mời, nghị quyết, thông báo kết luận, kế hoạch giám sát, biên bản…',icon:'stack',hot:1,open(r){const kinds=['dang','hd','cq','mt'].filter(k=>firstOf(k));let cur=kinds.includes(TC.P().kind)?TC.P().kind:kinds[0];
   r.innerHTML=`<div class="row tabs" id="mk">${kinds.map(k=>`<button data-k="${k}" type="button">${KIND_NAME[k]}</button>`).join('')}</div><div class="grid mau" style="margin-top:12px"></div><p class="note" style="margin-top:12px">Thiếu khối nào? Bật HĐND, Đảng ủy, Mặt trận, Đoàn, Hội trong Cài đặt → Cơ quan, tổ chức.</p>`;const g=$('.mau',r);
   const draw=()=>{$$('#mk button',r).forEach(b=>b.classList.toggle('on',b.dataset.k===cur));g.innerHTML='';const pid=firstOf(cur);const p=TC.profile(pid);
     MAU().filter(m=>m.k===cur).forEach(m=>{const b=el(`<button class="tile" type="button"><span class="ic">${TC.ic(cur==='dang'?'flag':cur==='mt'?'people':'doc')}</span><h3></h3><small></small></button>`);$('h3',b).textContent=m.n;$('small',b).textContent=(TC.loaiOf(p)[m.loai]||['',''])[0]+(m.ty?' · '+m.ty:'');

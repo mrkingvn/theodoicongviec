@@ -36,7 +36,8 @@ O.start=()=>starting||(starting=(async()=>{
   }catch(e){console.warn('online',e);O.st='error';O.why='Chưa kết nối được máy chủ (có thể đang mất mạng).';emit();return false}
 })());
 async function refresh(){
-  try{const s=await db.doc('cau-hinh/chung').get();if(s.exists)O.cfg={...O.cfg,...s.data()}}catch(e){}
+  try{const s=await db.doc('cau-hinh/chung').get();O.cfgExists=s.exists;if(s.exists)O.cfg={...O.cfg,...s.data()}}catch(e){}
+  if(O.user&&!O.cfgExists){try{await db.doc('cau-hinh/chung').set({batBuoc:false,quanTri:[O.user.email],phutKhoa:30,taoLuc:FV.serverTimestamp()});const s=await db.doc('cau-hinh/chung').get();if(s.exists){O.cfg={...O.cfg,...s.data()};O.cfgExists=true}}catch(e){/* không phải quản trị khởi tạo */}}
   O.ho=null;O.staff=null;O.tasks=null;O.posts=null;
   if(O.user){try{const s=await db.doc('nguoi-dung/'+O.user.uid).get();O.ho=s.exists?s.data():null;
     if(O.ho&&O.ho.trangThai==='khoa'){O.why='Tài khoản đã bị khoá.';await firebase.auth().signOut();return}
@@ -44,6 +45,7 @@ async function refresh(){
     if(O.ho)db.doc('nguoi-dung/'+O.user.uid).update({lanCuoi:FV.serverTimestamp(),['may.'+dev]:{ten:devName(),lan:new Date().toISOString()}}).catch(()=>{});
   }catch(e){console.warn('ho',e)}}
   await Promise.all([loadKpi(),loadPosts(),syncChung()]);
+  if(O.user&&isAdmin()&&!O.ho){try{const me=(O.staff||[]).find(x=>x.name===O.user.displayName)||null;await db.doc('nguoi-dung/'+O.user.uid).set({email:O.user.email,hoTen:O.user.displayName||'',staffId:me?me.id:'',deXuatStaffId:'',ghiChu:'Quản trị',trangThai:'duyet',taoLuc:FV.serverTimestamp(),duyetBoi:O.user.email,may:{[dev]:{ten:devName(),lan:new Date().toISOString()}}});const s=await db.doc('nguoi-dung/'+O.user.uid).get();O.ho=s.exists?s.data():null;if(O.ho)await loadKpi()}catch(e){console.warn('admin ho',e)}}
 }
 const canRead=()=>!O.cfg.batBuoc||approved();
 async function loadKpi(){
@@ -73,17 +75,20 @@ O.publishPage=async p=>{
 O.unpublish=async id=>{await db.doc('cam-nang/'+id).delete();await syncChung()};
 
 /* ---------- Đếm lượt truy cập và lượt dùng công cụ ---------- */
+/* Ghi vào bộ đếm "thong-ke" (quy tắc hiện hành đã cho phép), tài liệu có tiền tố vps-;
+   trường ngay bắt đầu bằng "0vps-" để không lẫn với thống kê theo ngày của app Theo dõi công việc. */
+const V='thong-ke/vps-';
 function countVisit(){
   try{if(sessionStorage.getItem('vps-dem'))return;sessionStorage.setItem('vps-dem','1')}catch(e){return}
-  const inc=FV.increment(1),k=dayKey(),key=TC.P().id||'khac';
+  const inc=FV.increment(1),k=dayKey(),key=(TC.P().id||'khac').replace(/[^\w-]/g,'');
   const b=db.batch();
-  b.set(db.doc('vps-thong-ke/'+k),{ngay:k,n:inc,theo:{[key]:inc}},{merge:true});
-  b.set(db.doc('vps-thong-ke/tong'),{n:inc},{merge:true});
-  b.commit().then(()=>db.doc('vps-thong-ke/tong').get()).then(s=>{O.tong=s.exists?s.data().n:null;emit()}).catch(e=>console.warn('dem',e));
+  b.set(db.doc(V+k),{ngay:'0vps-'+k,n:inc,theo:{[key]:inc}},{merge:true});
+  b.set(db.doc(V+'tong'),{ngay:'0vps-tong',n:inc},{merge:true});
+  b.commit().then(()=>db.doc(V+'tong').get()).then(s=>{O.tong=s.exists?s.data().n:null;emit()}).catch(e=>{console.warn('dem',e);O.demLoi=e.code||e.message});
 }
 const usedTools=new Set();
 document.addEventListener('tc-route',e=>{const h=e.detail||'';if(!h.startsWith('t-')||O.st!=='ready')return;const id=h.slice(2).replace(/[^a-z0-9]/gi,'');if(!id||usedTools.has(id))return;usedTools.add(id);
-  db.doc('vps-thong-ke/cong-cu').set({n:FV.increment(1),c:{[id]:FV.increment(1)}},{merge:true}).catch(()=>{})});
+  db.doc(V+'cong-cu').set({ngay:'0vps-cong-cu',n:FV.increment(1),theo:{[id]:FV.increment(1)}},{merge:true}).catch(()=>{})});
 
 /* ---------- Đăng nhập ---------- */
 O.signIn=async()=>{if(!await O.start())return alert(O.why||'Chưa kết nối được.');const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -102,9 +107,9 @@ function statusLine(){
   if(O.ho.trangThai==='cho')return {t:'Chờ quản trị duyệt',d:O.user.email};
   return {t:(O.me&&O.me.name)||O.ho.hoTen||O.user.email,d:(O.me?O.me.chucVu+' · ':'')+O.user.email+(isAdmin()?' · Quản trị':'')};
 }
-function accBox(){const s=statusLine();return `<div class="acc"><span class="av" aria-hidden="true">${esc(O.me?O.me.name.trim().split(/\s+/).pop()[0]:O.user?O.user.email[0].toUpperCase():'K')}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(s.d)}</small></span>${can()&&O.st==='ready'?(O.user?`<a class="btn alt sm" href="#t-taikhoan">Tài khoản</a>`:`<button class="btn sm" type="button" data-on="in">Đăng nhập</button>`):''}</div>`}
+function accBox(){const s=statusLine();return `<div class="acc" title="${esc(s.t+(s.d?' — '+s.d:''))}"><span class="av" aria-hidden="true">${esc(O.me?O.me.name.trim().split(/\s+/).pop()[0]:O.user?O.user.email[0].toUpperCase():'K')}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(s.d)}</small></span>${can()&&O.st==='ready'?(O.user?`<a class="btn alt sm" href="#t-taikhoan">Tài khoản</a>`:`<button class="btn sm" type="button" data-on="in">Đăng nhập</button>`):''}</div>`}
 const css=document.createElement('style');css.textContent=`.acc{display:flex;gap:10px;align-items:center}.acc .t{flex:1;min-width:0}.acc .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc .t small{color:var(--mute);display:block;font-size:12.5px}
-aside .acc{margin:0 6px 12px;padding:10px;border-radius:12px;background:#ffffff14;color:#fff}aside .acc small{color:#ffffffbb}aside .acc .av{background:#fff;color:var(--red);width:32px;height:32px}aside .acc .btn{background:#fff;color:var(--red)}body.mini aside .acc{display:none}
+aside .acc{margin:0 6px 12px;padding:10px 12px;border-radius:12px;background:#ffffff14;color:#fff;flex-wrap:wrap;row-gap:8px}aside .acc .t b{white-space:normal;line-height:1.25;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}aside .acc small{color:#ffffffd9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}aside .acc .av{background:#fff;color:var(--red);width:32px;height:32px;flex:none}aside .acc .btn{background:#fff;color:var(--red);width:100%;justify-content:center;min-height:36px}.acc .t small{overflow:hidden;text-overflow:ellipsis}body.mini aside .acc{display:none}
 .onl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.onl .panel h2{margin-top:0}.onl li small{color:var(--mute)}.newtag{background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:6px}
 .stat-b{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line)}.stat-b i{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:2px}`;document.head.append(css);
 function sideAcc(){const a=$('aside');if(!a)return;let x=$('#acc-side');if(!x){x=el('<div id="acc-side"></div>');const br=$('aside .brand');br.after(x)}x.innerHTML=accBox();bind(x)}
@@ -157,11 +162,11 @@ TC.add({cat:'guide',id:'thongke',name:'Thống kê truy cập Tân Chi Số',des
   O.start().then(async okk=>{
     if(!okk){r.innerHTML=`<p class="note">${esc(O.why)}</p>`;return}
     try{
-      const tong=await db.doc('vps-thong-ke/tong').get();const cc=await db.doc('vps-thong-ke/cong-cu').get();
-      let days=[];try{const from=dayKey(new Date(Date.now()-29*864e5));const q=await db.collection('vps-thong-ke').where('ngay','>=',from).get();days=q.docs.map(d=>d.data()).filter(x=>x.ngay>=from)}catch(e){days=null}
+      const tong=await db.doc(V+'tong').get();const cc=await db.doc(V+'cong-cu').get();
+      let days=[];try{const from=dayKey(new Date(Date.now()-29*864e5));const q=await db.collection('thong-ke').where('ngay','>=','0vps-'+from).where('ngay','<=','0vps-'+dayKey()).get();days=q.docs.map(d=>({...d.data(),ngay:d.data().ngay.slice(5)}))}catch(e){days=null}
       const D={};(days||[]).forEach(d=>D[d.ngay]=d);const arr=[];for(let i=29;i>=0;i--){const k=dayKey(new Date(Date.now()-i*864e5));arr.push([k,(D[k]||{}).n||0])}
       const max=Math.max(1,...arr.map(x=>x[1]));const theo={};(days||[]).forEach(d=>Object.entries(d.theo||{}).forEach(([k,v])=>theo[k]=(theo[k]||0)+v));
-      const tools=Object.entries((cc.exists&&cc.data().c)||{}).sort((a,b)=>b[1]-a[1]).slice(0,15);
+      const tools=Object.entries((cc.exists&&cc.data().theo)||{}).sort((a,b)=>b[1]-a[1]).slice(0,15);
       const nm=id=>{const t=TC.tools.find(x=>x.id===id);return t?t.name:id};const pf=id=>{const p=TC.profiles(true).find(x=>x.id===id);return p?p.name:id};
       r.innerHTML=`<div class="kpis"><div><b>${Number(tong.exists?tong.data().n:0).toLocaleString('vi-VN')}</b><small>Tổng lượt truy cập</small></div><div><b>${arr.slice(-1)[0][1]}</b><small>Hôm nay</small></div><div><b>${arr.reduce((s,x)=>s+x[1],0)}</b><small>30 ngày qua</small></div></div>
        ${days===null?'<p class="note">Biểu đồ theo ngày chỉ quản trị xem được khi hệ thống bắt buộc đăng nhập.</p>':`<div class="panel"><h3>30 ngày gần nhất</h3><div class="stat-b">${arr.map(([k,n])=>`<i style="height:${n/max*100}%" title="${k.slice(8)}/${k.slice(5,7)}: ${n}"></i>`).join('')}</div><p class="note">${arr[0][0].split('-').reverse().join('/')} → hôm nay</p></div>`}
@@ -170,6 +175,34 @@ TC.add({cat:'guide',id:'thongke',name:'Thống kê truy cập Tân Chi Số',des
        <p class="note">Chỉ đếm số lượt mở app và mở công cụ; không ghi nội dung, tên file hay danh tính người dùng.</p>`;
     }catch(e){r.innerHTML='<p class="note">Không tải được thống kê: '+esc(e.message||e)+'</p>'}
   });
+}});
+
+/* ---------- Công cụ: Quản trị (chỉ tài khoản quản trị) ---------- */
+TC.add({cat:'guide',id:'quantri',name:'Quản trị người dùng & truy cập',desc:'Duyệt tài khoản, gắn cán bộ, khoá, thu hồi; bật bắt buộc đăng nhập; xem lượt truy cập — dành cho quản trị',icon:'gear',kw:'quan tri duyet tai khoan nguoi dung',open(r){
+  const draw=async()=>{
+    if(!can()){r.innerHTML=`<p class="note">${esc(O.why)}</p>`;return}
+    if(!O.user){r.innerHTML=`<div class="panel">${accBox()}<p class="note">Đăng nhập bằng tài khoản quản trị để dùng mục này.</p></div>`;bind(r);return}
+    if(!isAdmin()){r.innerHTML=`<div class="panel"><p>Tài khoản <b>${esc(O.user.email)}</b> không phải quản trị.</p><p class="note">${O.cfgExists?'Nhờ quản trị hiện tại cấp quyền trong mục này.':'Hệ thống chưa có quản trị. Người có tài khoản được ghi trong quy tắc Firebase đăng nhập lần đầu sẽ tự trở thành quản trị.'}</p></div>`;return}
+    let users=[];try{users=(await db.collection('nguoi-dung').get()).docs.map(d=>({uid:d.id,...d.data()}))}catch(e){r.innerHTML='<p class="note">Không đọc được danh sách tài khoản: '+esc(e.message||e)+'</p>';return}
+    const staff=O.staff||[];const nm=id=>(staff.find(x=>x.id===id)||{}).name||'';
+    const opt=sel=>`<option value="">— Chọn cán bộ —</option>`+staff.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)} — ${esc(x.chucVu||'')}</option>`).join('');
+    const cho=users.filter(u=>u.trangThai==='cho'),ok=users.filter(u=>u.trangThai==='duyet'),khoa=users.filter(u=>u.trangThai==='khoa');
+    const qt=(O.cfg.quanTri||[]).map(lc);const linked=new Set(ok.map(u=>u.staffId).filter(Boolean));
+    let tong=null;try{const t=await db.doc(V+'tong').get();tong=t.exists?t.data().n:0}catch(e){}
+    r.innerHTML=`<div class="kpis"><div><b>${ok.length}</b><small>Tài khoản đã duyệt</small></div><div><b>${cho.length}</b><small>Chờ duyệt</small></div><div><b>${linked.size}/${staff.length||'?'}</b><small>Cán bộ đã có tài khoản</small></div><div><b>${tong==null?'—':Number(tong).toLocaleString('vi-VN')}</b><small>Lượt truy cập Tân Chi Số</small></div></div>
+     <div class="panel"><h3>Chế độ đăng nhập: ${O.cfg.batBuoc?'BẮT BUỘC đăng nhập Google':'CHUYỂN TIẾP'}</h3><p class="note">${O.cfg.batBuoc?'Chỉ tài khoản đã duyệt mới xem được dữ liệu chung (bảng tin, việc được giao, app Theo dõi công việc). Công cụ xử lý file của Tân Chi Số vẫn dùng tự do trên máy.':'Dữ liệu chung chưa yêu cầu đăng nhập. Khi đủ cán bộ đăng ký, bật chế độ bắt buộc.'}</p><button class="btn ${O.cfg.batBuoc?'alt':''}" id="qt-mode" type="button">${O.cfg.batBuoc?'Trở về chế độ chuyển tiếp':'Bật bắt buộc đăng nhập Google'}</button> <a class="btn alt" href="#t-thongke">Xem thống kê truy cập</a></div>
+     <div class="panel"><h3>Chờ duyệt (${cho.length})</h3>${cho.length?`<ul class="list">${cho.map(u=>`<li style="flex-wrap:wrap;gap:8px"><span class="n" style="min-width:200px"><b>${esc(u.hoTen||'')}</b><br><small>${esc(u.email)} · ${esc(u.ghiChu||'')}</small></span><select data-st="${esc(u.uid)}" style="max-width:260px">${opt(u.deXuatStaffId||'')}</select><button class="btn sm" type="button" data-ok="${esc(u.uid)}">Duyệt</button><button class="btn alt sm" type="button" data-no="${esc(u.uid)}">Từ chối</button></li>`).join('')}</ul>`:'<p class="note">Không có yêu cầu mới.</p>'}</div>
+     <div class="panel"><h3>Đã duyệt (${ok.length})</h3><div style="overflow:auto"><table class="tk-tb" style="min-width:640px"><tr><th>Tài khoản</th><th>Cán bộ</th><th>Máy</th><th></th></tr>${ok.map(u=>`<tr><td>${esc(u.email)}${qt.includes(lc(u.email))?' <span class="newtag">Quản trị</span>':''}</td><td><select data-ch="${esc(u.uid)}">${opt(u.staffId||'')}</select></td><td><small>${Object.values(u.may||{}).map(m=>esc(m.ten)).join('<br>')}</small></td><td style="white-space:nowrap">${lc(u.email)!==lc(O.user.email)?`<button class="btn alt sm" type="button" data-ad="${esc(u.uid)}">${qt.includes(lc(u.email))?'Bỏ quản trị':'Cho làm quản trị'}</button> <button class="btn alt sm" type="button" data-no="${esc(u.uid)}">Khoá</button>`:''}</td></tr>`).join('')}</table></div>${khoa.length?`<p class="note">Đã khoá: ${khoa.map(u=>`${esc(u.email)} <a href="#" data-un="${esc(u.uid)}">mở lại</a>`).join(' · ')}</p>`:''}</div>
+     <p class="note">Danh sách tài khoản dùng chung với app Theo dõi công việc (tab Quản trị bên đó cũng quản lý được).</p>`;
+    const up=(uid,o)=>db.doc('nguoi-dung/'+uid).update(o);
+    $('#qt-mode',r).onclick=async()=>{const on=!O.cfg.batBuoc;if(!confirm(on?`Bật BẮT BUỘC đăng nhập Google?\n${linked.size}/${staff.length} cán bộ đã có tài khoản được duyệt. Người chưa đăng ký sẽ không xem được dữ liệu chung cho tới khi được duyệt.`:'Trở về chế độ chuyển tiếp?'))return;await db.doc('cau-hinh/chung').set({batBuoc:on},{merge:true});O.cfg.batBuoc=on;draw()};
+    $$('[data-ok]',r).forEach(b=>b.onclick=async()=>{const sid=$(`[data-st="${b.dataset.ok}"]`,r).value;if(!sid){alert('Chọn cán bộ để gắn với tài khoản.');return}await up(b.dataset.ok,{trangThai:'duyet',staffId:sid,duyetBoi:O.user.email,duyetLuc:FV.serverTimestamp()});draw()});
+    $$('[data-no]',r).forEach(b=>b.onclick=async()=>{if(!confirm('Khoá / từ chối tài khoản này?'))return;await up(b.dataset.no,{trangThai:'khoa'});draw()});
+    $$('[data-un]',r).forEach(b=>b.onclick=async e=>{e.preventDefault();await up(b.dataset.un,{trangThai:'cho'});draw()});
+    $$('[data-ch]',r).forEach(sl=>sl.onchange=async()=>{await up(sl.dataset.ch,{staffId:sl.value});if(sl.dataset.ch===O.user.uid){await refresh();emit()}});
+    $$('[data-ad]',r).forEach(b=>b.onclick=async()=>{const u=users.find(x=>x.uid===b.dataset.ad);const isA=qt.includes(lc(u.email));if(!confirm((isA?'Bỏ quyền quản trị của ':'Cho quyền quản trị cho ')+u.email+'?'))return;await db.doc('cau-hinh/chung').set({quanTri:isA?FV.arrayRemove(u.email):FV.arrayUnion(u.email)},{merge:true});const s2=await db.doc('cau-hinh/chung').get();O.cfg={...O.cfg,...s2.data()};draw()});
+  };
+  r.innerHTML='<p class="note">Đang kết nối…</p>';O.start().then(()=>draw().catch(e=>{r.innerHTML='<p class="note">Lỗi: '+esc(e.message||e)+'</p>'}));
 }});
 
 /* khởi động sau khi trang đã hiện, không làm chậm lần mở đầu */
