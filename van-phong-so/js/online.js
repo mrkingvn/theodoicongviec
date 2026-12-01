@@ -52,7 +52,7 @@ async function loadKpi(){
   if(!canRead())return;
   try{const s=await db.doc('ubnd-tanchi/kpi-data').get();if(!s.exists)return;const d=s.data();
     O.staff=d.staff||[];const me=O.ho&&O.ho.staffId&&O.staff.find(x=>x.id===O.ho.staffId);O.me=me||null;
-    if(me){O.tasks=(d.tasks||[]).filter(t=>t.status!=='done'&&[t.chuTri,t.thucHien].includes(me.name)&&(t.month===d.currentMonth||t.hanHoanThanh)).slice(0,50)}
+    if(me){const mine=(d.tasks||[]).filter(t=>t.status!=='done'&&[t.chuTri,t.thucHien].includes(me.name));const cur=mine.filter(t=>t.month===d.currentMonth);const dated=mine.filter(t=>t.month!==d.currentMonth&&TC.dueOfGiao&&TC.dueOfGiao(t));O.tasks=[...cur,...dated].slice(0,80)}
   }catch(e){console.warn('kpi',e)}
 }
 async function loadPosts(){if(!canRead())return;try{const q=await db.collection('bang-tin').orderBy('ts','desc').limit(5).get();O.posts=q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.warn('posts',e)}}
