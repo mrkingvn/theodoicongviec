@@ -84,7 +84,7 @@ function route(){const h=(location.hash||'#home').slice(1);let key=h;
   if(h.startsWith('t-'))tool(h.slice(2));else if(h.startsWith('nhom-')&&TC.cats[h.slice(5)])all(h.slice(5));else if(h==='tools')all();else if(h==='docs')docs();else if(h==='cai-dat')TC.settingsView(V);else{key='home';home()}
   const navKey=h.startsWith('t-')?(byId(h.slice(2))?((h==='t-reader'||h==='t-aichat')?h:'nhom-'+byId(h.slice(2)).cat):'tools'):key;
   $$('[data-h]').forEach(a=>a.classList.toggle('on',a.dataset.h===navKey||(a.dataset.h==='tools'&&navKey.startsWith('nhom-')&&a.closest('#bar'))));
-  document.title=(h.startsWith('t-')&&byId(h.slice(2))?byId(h.slice(2)).name+' · ':'')+TC.C.appName;window.scrollTo(0,0)}
+  document.title=(h.startsWith('t-')&&byId(h.slice(2))?byId(h.slice(2)).name+' · ':'')+TC.C.appName;window.scrollTo(0,0);document.dispatchEvent(new CustomEvent('tc-route',{detail:key}))}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();TC.go(g.dataset.go)}});
 document.addEventListener('tc-hist',()=>{const r=$('#rec');if(r)recent(r,6)});

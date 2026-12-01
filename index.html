@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UBND xã Tân Chi · Theo dõi &amp; đôn đốc công việc</title>
+<link rel="icon" href="favicon-tanchi.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-tanchi.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
@@ -68,6 +70,7 @@ h1,h2,h3{font-family:'Be Vietnam Pro', -apple-system, "Segoe UI", sans-serif; ma
   box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
   flex:none;
 }
+.seal-logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .brand .eyebrow{font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:#C9CFDD; font-weight:600;}
 .brand h1{font-size:20px; color:#fff; font-weight:600; margin-top:2px;}
 .topbar-controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
@@ -1114,7 +1117,7 @@ function renderTopbar(){
   return `
   <header class="topbar">
     <div class="brand">
-      <div class="seal">TÂN<br>CHI</div>
+      <img class="seal-logo" src="logo-tanchi.svg" width="48" height="48" alt="Logo xã Tân Chi">
       <div>
         <div class="eyebrow">UBND xã Tân Chi</div>
         <h1>Theo dõi &amp; đôn đốc công việc</h1>

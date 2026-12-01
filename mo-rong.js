@@ -143,7 +143,7 @@ TCX.onLoadError=function(e){
   else if(!TCX.ho) body=`<p>Tài khoản <b>${esc(u.email)}</b> chưa đăng ký sử dụng.</p>${regForm(false)}`;
   else if(TCX.ho.trangThai==='cho') body=`<p>Tài khoản <b>${esc(u.email)}</b> đã gửi yêu cầu, <b>đang chờ quản trị duyệt</b>. Trang sẽ tự mở khi được duyệt.</p><button class="btn" id="tcx-gout">Dùng tài khoản khác</button>`;
   else body=`<p>Tài khoản <b>${esc(u.email)}</b> chưa xem được dữ liệu. Thử tải lại trang.</p><button class="btn" id="tcx-gout">Dùng tài khoản khác</button> <button class="btn" onclick="location.reload()">Tải lại</button>`;
-  document.getElementById('app').innerHTML=`<div class="tcx-card" style="max-width:520px;margin:60px auto;text-align:center"><div style="margin:0 auto 10px;width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;line-height:1.1">TÂN<br>CHI</div><h2 style="margin-bottom:8px">Theo dõi &amp; đôn đốc công việc</h2>${body}</div>`;
+  document.getElementById('app').innerHTML=`<div class="tcx-card" style="max-width:520px;margin:60px auto;text-align:center"><img src="logo-tanchi.svg" width="72" height="72" alt="Logo xã Tân Chi" style="display:block;margin:0 auto 10px"><h2 style="margin-bottom:8px">Theo dõi &amp; đôn đốc công việc</h2>${body}</div>`;
   bindReg();
   const gi=document.getElementById('tcx-gin');if(gi)gi.onclick=signIn;
   const go=document.getElementById('tcx-gout');if(go)go.onclick=()=>signOut();
@@ -320,6 +320,7 @@ async function loadVisits(){
     const from=todayKey(new Date(Date.now()-29*864e5));
     const q2=await db.collection('thong-ke').where('ngay','>=',from).get();
     TCX.days=q2.docs.map(d=>d.data()).filter(x=>x.ngay&&x.ngay!=='tong'&&x.ngay>=from).sort((a,b)=>a.ngay.localeCompare(b.ngay));
+    try{const t=await db.doc('vps-thong-ke/tong').get();const c=await db.doc('vps-thong-ke/cong-cu').get();const q3=await db.collection('vps-thong-ke').where('ngay','>=',from).get();TCX.vps={tong:t.exists?t.data().n:0,cc:(c.exists&&c.data().c)||{},d30:q3.docs.map(d=>d.data()).filter(x=>x.ngay>=from).reduce((s,x)=>s+(x.n||0),0)}}catch(e){console.warn('vps',e)}
     if(uiTab==='thongke')softRender(true);
   }catch(e){console.warn('visits',e)}
 }
@@ -356,6 +357,7 @@ function renderThongKe(){
    <table style="width:100%;min-width:520px"><thead><tr><th style="text-align:left">Đơn vị</th><th>Số việc</th><th>Hoàn thành</th><th>Quá hạn</th><th style="width:30%">Tỷ lệ hoàn thành</th></tr></thead><tbody>
    ${perDept.map(r=>`<tr><td>${esc(r.d.name)}</td><td class="mono" style="text-align:center">${r.n}</td><td class="mono" style="text-align:center">${r.done}</td><td class="mono" style="text-align:center;color:${r.late?'var(--danger)':'inherit'}">${r.late}</td><td><div class="tcx-bar ${r.pct<50?'bad':r.pct<80?'warn':''}"><i style="width:${r.pct}%"></i></div><span class="tcx-meta">${r.pct}%</span></td></tr>`).join('')}
    </tbody></table></div></div>
+  ${TCX.vps?`<div class="tcx-card"><h3>Tân Chi Số (Văn phòng số)</h3><div class="tcx-grid" style="margin-bottom:6px"><div class="tcx-kpi"><b>${Number(TCX.vps.tong).toLocaleString('vi-VN')}</b><span>Tổng lượt truy cập</span></div><div class="tcx-kpi"><b>${TCX.vps.d30}</b><span>30 ngày qua</span></div></div><p class="tcx-meta">Công cụ dùng nhiều: ${Object.entries(TCX.vps.cc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>esc(k)+' ('+v+')').join(', ')||'—'}</p></div>`:''}
   <div class="tcx-card"><h3>Dung lượng dữ liệu chính</h3><div class="tcx-bar ${pct>80?'bad':pct>60?'warn':''}"><i style="width:${Math.min(pct,100)}%"></i></div><p class="tcx-meta">${(size/1024).toFixed(0)} KB / 1.024 KB (giới hạn của Firebase cho 1 tài liệu) — ${pct}%. ${pct>60?'<b>Sắp đầy:</b> cần lưu trữ bớt các tháng cũ.':'Còn thoải mái.'}</p></div>
   <div class="tcx-card"><h3>Lượt mở trang gần nhất</h3><div class="table-wrap"><table style="min-width:480px"><thead><tr><th style="width:160px">Thời gian</th><th>Người truy cập</th><th>Thiết bị</th></tr></thead><tbody>${all.slice(0,200).map(v=>`<tr><td class="mono" style="font-size:12px">${esc(v.tsStr||tsStr(v.ts))}</td><td>${esc(v.who)}</td><td class="tcx-meta">${esc(v.may||(v.cu?'(số liệu cũ)':''))}</td></tr>`).join('')}</tbody></table></div></div>`;
 }

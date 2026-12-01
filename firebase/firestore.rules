@@ -83,6 +83,26 @@ service cloud.firestore {
       allow delete: if isAdmin() || owner() || !enforce();
     }
 
+    // Tân Chi Số: bộ đếm (chỉ được tăng đúng 1 mỗi lần ghi)
+    match /vps-thong-ke/{d} {
+      allow get: if true;
+      allow list: if !enforce() || isAdmin();
+      allow create: if request.resource.data.n == 1
+        && request.resource.data.keys().hasOnly(['ngay', 'n', 'theo', 'c']);
+      allow update: if request.resource.data.n == resource.data.n + 1
+        && request.resource.data.keys().hasOnly(['ngay', 'n', 'theo', 'c']);
+      allow delete: if false;
+    }
+
+    // Tân Chi Số: cẩm nang nghiệp vụ dùng chung
+    match /cam-nang/{id} {
+      allow read: if canUse();
+      allow create, update: if approved()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ten is string && request.resource.data.ten.size() < 300;
+      allow delete: if isAdmin();
+    }
+
     // Mọi đường dẫn khác: cấm
     match /{document=**} {
       allow read, write: if false;

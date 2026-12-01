@@ -1,0 +1,178 @@
+/* Tân Chi Số — phần TRỰC TUYẾN (tuỳ chọn).
+   Mọi công cụ xử lý file vẫn chạy trên máy, không cần đăng nhập, không gửi file đi.
+   Khi có mạng (bản web), phần này thêm: tài khoản Google dùng chung với app Theo dõi công việc,
+   đếm lượt truy cập/lượt dùng công cụ, cẩm nang dùng chung, bảng tin, việc được giao. */
+(function(){
+'use strict';
+const {$,$$,esc,el}=TC;
+const FBCFG={apiKey:'AIzaSyAWZuD3SrYKjDbKjEbX39s8_jVlR5VqNJg',authDomain:'ubnd-xa-tan-chi.firebaseapp.com',projectId:'ubnd-xa-tan-chi',storageBucket:'ubnd-xa-tan-chi.firebasestorage.app',messagingSenderId:'326191347911',appId:'1:326191347911:web:121650d879fe4c32f766e2'};
+const O=TC.online={st:'off',user:null,ho:null,cfg:{batBuoc:false,quanTri:[]},staff:null,tasks:null,posts:null,why:''};
+const can=()=>TC.standalone&&!TC.desktop&&/^https?:$/.test(location.protocol)&&!window.claude;
+O.can=can;
+if(!can())O.why=TC.desktop?'Bản cài trên máy tính dùng các công cụ không cần mạng. Đăng nhập, bảng tin, cẩm nang dùng chung có ở bản web.':'Đang chạy trong Claude: phần trực tuyến chỉ có ở bản web.';
+const lc=s=>String(s||'').toLowerCase();
+const isAdmin=()=>!!(O.user&&(O.cfg.quanTri||[]).map(lc).includes(lc(O.user.email)));
+const approved=()=>!!(O.ho&&O.ho.trangThai==='duyet');
+O.isAdmin=isAdmin;O.approved=approved;
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const emit=()=>document.dispatchEvent(new Event('tc-online'));
+let db=null,FV=null;
+const dev=(()=>{try{let d=localStorage.getItem('tcx_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('tcx_dev',d)}return d}catch(e){return 'x'}})();
+const devName=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Máy khác')+' · Tân Chi Số'};
+
+/* ---------- nạp thư viện khi cần (đã kèm sẵn trong app, chạy cả khi mạng chập chờn) ---------- */
+const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Không nạp được '+src));document.head.append(s)});
+let starting=null;
+O.start=()=>starting||(starting=(async()=>{
+  if(!can())return false;
+  O.st='loading';emit();
+  try{
+    if(!window.firebase||!firebase.firestore){await load('lib/fb/firebase-app-compat.js');await load('lib/fb/firebase-auth-compat.js');await load('lib/fb/firebase-firestore-compat.js')}
+    if(!firebase.apps.length)firebase.initializeApp(FBCFG);
+    db=firebase.firestore();FV=firebase.firestore.FieldValue;
+    await new Promise(res=>{let first=true;firebase.auth().onAuthStateChanged(async u=>{O.user=u;await refresh();if(first){first=false;res()}else emit()})});
+    O.st='ready';emit();countVisit();
+    return true;
+  }catch(e){console.warn('online',e);O.st='error';O.why='Chưa kết nối được máy chủ (có thể đang mất mạng).';emit();return false}
+})());
+async function refresh(){
+  try{const s=await db.doc('cau-hinh/chung').get();if(s.exists)O.cfg={...O.cfg,...s.data()}}catch(e){}
+  O.ho=null;O.staff=null;O.tasks=null;O.posts=null;
+  if(O.user){try{const s=await db.doc('nguoi-dung/'+O.user.uid).get();O.ho=s.exists?s.data():null;
+    if(O.ho&&O.ho.trangThai==='khoa'){O.why='Tài khoản đã bị khoá.';await firebase.auth().signOut();return}
+    if(O.ho&&(O.ho.thuHoi||[]).includes(dev)){await db.doc('nguoi-dung/'+O.user.uid).update({thuHoi:FV.arrayRemove(dev)}).catch(()=>{});await firebase.auth().signOut();alert('Máy này đã bị thu hồi quyền đăng nhập.');return}
+    if(O.ho)db.doc('nguoi-dung/'+O.user.uid).update({lanCuoi:FV.serverTimestamp(),['may.'+dev]:{ten:devName(),lan:new Date().toISOString()}}).catch(()=>{});
+  }catch(e){console.warn('ho',e)}}
+  await Promise.all([loadKpi(),loadPosts(),syncChung()]);
+}
+const canRead=()=>!O.cfg.batBuoc||approved();
+async function loadKpi(){
+  if(!canRead())return;
+  try{const s=await db.doc('ubnd-tanchi/kpi-data').get();if(!s.exists)return;const d=s.data();
+    O.staff=d.staff||[];const me=O.ho&&O.ho.staffId&&O.staff.find(x=>x.id===O.ho.staffId);O.me=me||null;
+    if(me){O.tasks=(d.tasks||[]).filter(t=>t.status!=='done'&&[t.chuTri,t.thucHien].includes(me.name)&&(t.month===d.currentMonth||t.hanHoanThanh)).slice(0,50)}
+  }catch(e){console.warn('kpi',e)}
+}
+async function loadPosts(){if(!canRead())return;try{const q=await db.collection('bang-tin').orderBy('ts','desc').limit(5).get();O.posts=q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.warn('posts',e)}}
+
+/* ---------- Cẩm nang dùng chung ---------- */
+let CH=null;
+TC.camnangChung=async()=>{if(!CH)CH=await TC.store.list('camnang-chung').catch(()=>[]);return CH};
+async function syncChung(){
+  if(!canRead())return;
+  try{const q=await db.collection('cam-nang').get();const L=q.docs.map(d=>{const x=d.data();return {id:d.id,dv:x.dv||'',khoi:x.khoi||'cq',lv:x.lv||'Khác',ten:x.ten||'',muc:x.muc||'',cc:x.cc||[],b:x.b||[],ck:x.ck||[],loi:x.loi||[],mau:x.mau||[],raSoat:x.raSoat||'',xoa:!!x.xoa,nguoiSua:x.nguoiSua||''}});
+    const old=await TC.store.list('camnang-chung').catch(()=>[]);for(const o of old)if(!L.some(x=>x.id===o.id))await TC.store.del('camnang-chung',o.id);
+    for(const x of L)await TC.store.put('camnang-chung',x);CH=null;if(TC.camnang)TC.camnang.reset();
+  }catch(e){console.warn('cam-nang',e)}
+}
+O.publishPage=async p=>{
+  if(!approved())throw new Error('Cần tài khoản đã được quản trị duyệt.');
+  const o={id:p.id,dv:p.dv||'',khoi:p.khoi||'cq',lv:p.lv||'Khác',ten:p.ten,muc:p.muc||'',cc:p.cc||[],b:(p.b||[]).map(s=>({viec:s.viec||'',ai:s.ai||'',han:s.han||''})),ck:p.ck||[],loi:p.loi||[],mau:p.mau||[],raSoat:p.raSoat||TC.today(),xoa:false,nguoiSua:(O.me&&O.me.name)||O.ho.hoTen||O.user.email,uid:O.user.uid,ts:FV.serverTimestamp()};
+  await db.doc('cam-nang/'+o.id).set(o);await syncChung();
+};
+O.unpublish=async id=>{await db.doc('cam-nang/'+id).delete();await syncChung()};
+
+/* ---------- Đếm lượt truy cập và lượt dùng công cụ ---------- */
+function countVisit(){
+  try{if(sessionStorage.getItem('vps-dem'))return;sessionStorage.setItem('vps-dem','1')}catch(e){return}
+  const inc=FV.increment(1),k=dayKey(),key=TC.P().id||'khac';
+  const b=db.batch();
+  b.set(db.doc('vps-thong-ke/'+k),{ngay:k,n:inc,theo:{[key]:inc}},{merge:true});
+  b.set(db.doc('vps-thong-ke/tong'),{n:inc},{merge:true});
+  b.commit().then(()=>db.doc('vps-thong-ke/tong').get()).then(s=>{O.tong=s.exists?s.data().n:null;emit()}).catch(e=>console.warn('dem',e));
+}
+const usedTools=new Set();
+document.addEventListener('tc-route',e=>{const h=e.detail||'';if(!h.startsWith('t-')||O.st!=='ready')return;const id=h.slice(2).replace(/[^a-z0-9]/gi,'');if(!id||usedTools.has(id))return;usedTools.add(id);
+  db.doc('vps-thong-ke/cong-cu').set({n:FV.increment(1),c:{[id]:FV.increment(1)}},{merge:true}).catch(()=>{})});
+
+/* ---------- Đăng nhập ---------- */
+O.signIn=async()=>{if(!await O.start())return alert(O.why||'Chưa kết nối được.');const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await firebase.auth().signInWithPopup(p)}catch(e){if(e&&e.code==='auth/popup-blocked')return firebase.auth().signInWithRedirect(p);if(e&&!/popup-closed|cancelled-popup/.test(e.code||''))alert('Không đăng nhập được: '+(e.code==='auth/unauthorized-domain'?'tên miền chưa được cho phép trong Firebase.':e.message||e))}};
+O.signOut=async()=>{try{await firebase.auth().signOut()}catch(e){}};
+O.register=async(hoTen,ghiChu,staffId)=>{await db.doc('nguoi-dung/'+O.user.uid).set({email:O.user.email,hoTen,ghiChu,deXuatStaffId:staffId||'',staffId:'',trangThai:'cho',taoLuc:FV.serverTimestamp(),may:{[dev]:{ten:devName(),lan:new Date().toISOString()}}});await refresh();emit()};
+O.workUrl=()=>String(TC.C.workUrl||'').replace(/#.*$/,'');
+
+/* ---------- Giao diện: thẻ tài khoản ---------- */
+function statusLine(){
+  if(!can())return {t:'Chỉ dùng trên máy',d:O.why};
+  if(O.st==='loading'||O.st==='off')return {t:'Đang kết nối…',d:''};
+  if(O.st==='error')return {t:'Ngoại tuyến',d:O.why+' Các công cụ vẫn dùng bình thường.'};
+  if(!O.user)return {t:'Khách',d:'Đăng nhập Google để xem bảng tin, việc được giao, dùng cẩm nang chung.'};
+  if(!O.ho)return {t:'Chưa đăng ký',d:O.user.email};
+  if(O.ho.trangThai==='cho')return {t:'Chờ quản trị duyệt',d:O.user.email};
+  return {t:(O.me&&O.me.name)||O.ho.hoTen||O.user.email,d:(O.me?O.me.chucVu+' · ':'')+O.user.email+(isAdmin()?' · Quản trị':'')};
+}
+function accBox(){const s=statusLine();return `<div class="acc"><span class="av" aria-hidden="true">${esc(O.me?O.me.name.trim().split(/\s+/).pop()[0]:O.user?O.user.email[0].toUpperCase():'K')}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(s.d)}</small></span>${can()&&O.st==='ready'?(O.user?`<a class="btn alt sm" href="#t-taikhoan">Tài khoản</a>`:`<button class="btn sm" type="button" data-on="in">Đăng nhập</button>`):''}</div>`}
+const css=document.createElement('style');css.textContent=`.acc{display:flex;gap:10px;align-items:center}.acc .t{flex:1;min-width:0}.acc .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc .t small{color:var(--mute);display:block;font-size:12.5px}
+aside .acc{margin:0 6px 12px;padding:10px;border-radius:12px;background:#ffffff14;color:#fff}aside .acc small{color:#ffffffbb}aside .acc .av{background:#fff;color:var(--red);width:32px;height:32px}aside .acc .btn{background:#fff;color:var(--red)}body.mini aside .acc{display:none}
+.onl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.onl .panel h2{margin-top:0}.onl li small{color:var(--mute)}.newtag{background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:6px}
+.stat-b{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line)}.stat-b i{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:2px}`;document.head.append(css);
+function sideAcc(){const a=$('aside');if(!a)return;let x=$('#acc-side');if(!x){x=el('<div id="acc-side"></div>');const br=$('aside .brand');br.after(x)}x.innerHTML=accBox();bind(x)}
+function bind(root){$$('[data-on=in]',root).forEach(b=>b.onclick=()=>O.signIn())}
+
+/* ---------- Trang chủ: khối trực tuyến ---------- */
+const fmtD=s=>{if(!s)return '';if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(0,10).split('-').reverse().join('/');return s};
+function homeBlock(){
+  const v=$('#view');const hero=v&&$('.hero',v);if(!hero)return;let x=$('#onl-home');if(!x){x=el('<section class="sec onl" id="onl-home"></section>');hero.after(x)}
+  if(!can()){x.remove();return}
+  const p1=`<div class="panel">${accBox()}${O.tong?`<p class="note" style="margin:10px 0 0">👁️ ${Number(O.tong).toLocaleString('vi-VN')} lượt truy cập Tân Chi Số</p>`:''}</div>`;
+  let p2='',p3='';
+  if(O.st==='ready'&&canRead()){
+    if(O.posts&&O.posts.length)p2=`<div class="panel"><div class="hd"><h2>Bảng tin nội bộ</h2><a href="${esc(O.workUrl())}" target="_blank" rel="noopener">Mở</a></div><ul class="list">${O.posts.map(p=>{const seen=O.me&&p.daXem&&p.daXem[O.me.id];return `<li><span class="n"><b>${esc(p.tieuDe)}</b>${O.me&&!seen?'<span class="newtag">Mới</span>':''}<br><small>${esc(p.tacGia||'')}${p.ngay?' · '+esc(fmtD(p.ngay).replace('T',' ')):''}</small></span></li>`}).join('')}</ul></div>`;
+    if(O.me)p3=`<div class="panel"><div class="hd"><h2>Việc được giao cho tôi</h2><a href="${esc(O.workUrl())}" target="_blank" rel="noopener">Theo dõi công việc</a></div>${O.tasks&&O.tasks.length?`<ul class="list">${O.tasks.slice(0,6).map(t=>`<li><span class="n"><b></b><br><small>${esc(t.chuTri===O.me.name?'Chủ trì':'Thực hiện')} · hạn ${esc(t.hanHoanThanh?fmtD(t.hanHoanThanh):t.thoiHan||'—')}</small></span></li>`).join('')}</ul>`:'<p class="note">Không có việc đang mở.</p>'}</div>`;
+  }else if(O.st==='ready'&&O.cfg.batBuoc&&O.user&&!approved())p2=`<div class="panel"><h2>Bảng tin, việc được giao</h2><p class="note">Hiện khi tài khoản được quản trị duyệt.</p></div>`;
+  x.innerHTML=p1+p2+p3;bind(x);
+  if(O.tasks)$$('li b',x).forEach((b,i)=>{const t=O.tasks[i];if(t&&!b.textContent)b.textContent=String(t.noiDung||'').slice(0,120)});
+}
+function paint(){sideAcc();homeBlock()}
+document.addEventListener('tc-online',paint);
+document.addEventListener('tc-route',e=>{if((e.detail||'home')==='home')homeBlock();sideAcc()});
+document.addEventListener('tc-cfg',paint);
+
+/* ---------- Công cụ: Tài khoản & đăng nhập ---------- */
+TC.add({cat:'guide',id:'taikhoan',name:'Tài khoản & chế độ đăng nhập',desc:'Đăng nhập Google dùng chung với app Theo dõi công việc; đăng ký sử dụng; các máy đang đăng nhập',icon:'people',kw:'dang nhap tai khoan google',open(r){
+  const draw=async()=>{
+    const s=statusLine();
+    const mode=`<div class="panel"><h3>Chế độ đăng nhập của Tân Chi Số</h3><ul><li><b>Khách</b> — dùng toàn bộ công cụ PDF, Word, Excel, scan, chuyển font, AI… ngay trên máy, không cần tài khoản, chạy cả khi mất mạng. File không gửi đi đâu.</li><li><b>Cán bộ</b> (tài khoản Google đã được quản trị duyệt) — thêm: bảng tin nội bộ, việc được giao từ app Theo dõi công việc, cẩm nang dùng chung của xã, đăng trang cẩm nang lên kho chung.</li><li><b>Quản trị</b> — duyệt tài khoản, bật/tắt bắt buộc đăng nhập, xem thống kê (trong app Theo dõi công việc, tab Quản trị).</li></ul><p class="note">Một tài khoản dùng chung cho cả Tân Chi Số và app Theo dõi công việc. Hiện hệ thống ${O.cfg.batBuoc?'<b>đang bắt buộc đăng nhập</b> để xem dữ liệu chung':'ở <b>chế độ chuyển tiếp</b>: dữ liệu chung chưa yêu cầu đăng nhập'}.</p></div>`;
+    let main=`<div class="panel">${accBox()}</div>`;
+    if(can()&&O.st==='ready'&&O.user){
+      if(!O.ho){const opts=(O.staff||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} — ${esc(x.chucVu||'')}</option>`).join('');
+        main+=`<div class="panel"><h3>Đăng ký sử dụng</h3>${opts?TC.field('Bạn là cán bộ nào?',`<select id="tk-st"><option value="">— Chọn tên —</option>${opts}</select>`):''}${TC.field('Họ và tên',`<input type="text" id="tk-n" value="${esc(O.user.displayName||'')}">`)}${TC.field('Chức vụ, đơn vị',`<input type="text" id="tk-g" placeholder="VD: Chuyên viên Văn phòng Đảng ủy">`)}<button class="btn" id="tk-send" type="button">Gửi yêu cầu</button> <span class="note" id="tk-st2"></span></div>`}
+      else{const may=Object.entries(O.ho.may||{});main+=`<div class="panel"><h3>Các máy đang đăng nhập</h3><ul class="list">${may.map(([id,m])=>`<li><span class="n"><b>${esc(m.ten)}</b>${id===dev?' <span class="newtag">máy này</span>':''}<br><small>${esc(fmtD(m.lan))}</small></span>${id!==dev?`<button class="btn alt sm" type="button" data-rv="${esc(id)}">Thu hồi</button>`:''}</li>`).join('')}</ul></div>`}
+      main+=`<div class="row"><button class="btn alt" id="tk-out" type="button">Đăng xuất Google</button>${O.workUrl()?`<a class="btn alt" href="${esc(O.workUrl())}" target="_blank" rel="noopener">Mở app Theo dõi công việc</a>`:''}</div>`;
+    }
+    r.innerHTML=`<div class="two"><div>${main}</div>${mode}</div>`;bind(r);
+    const o=$('#tk-out',r);if(o)o.onclick=async()=>{await O.signOut()};
+    const sel=$('#tk-st',r);if(sel)sel.onchange=()=>{const x=(O.staff||[]).find(y=>y.id===sel.value);if(x){$('#tk-n',r).value=x.name;$('#tk-g',r).value=x.chucVu||''}};
+    const sd=$('#tk-send',r);if(sd)sd.onclick=()=>TC.busy(sd,async()=>{const n=$('#tk-n',r).value.trim();if(!n){$('#tk-st2',r).textContent='Nhập họ tên.';return}await O.register(n,$('#tk-g',r).value.trim(),sel?sel.value:'');await draw();alert('Đã gửi yêu cầu. Quản trị duyệt xong là dùng được.')});
+    $$('[data-rv]',r).forEach(b=>b.onclick=async()=>{if(!confirm('Thu hồi đăng nhập trên máy này?'))return;await db.doc('nguoi-dung/'+O.user.uid).update({thuHoi:FV.arrayUnion(b.dataset.rv),['may.'+b.dataset.rv]:FV.delete()});await refresh();draw()});
+  };
+  r.innerHTML='<p class="note">Đang kết nối…</p>';O.start().then(draw);
+  const h=()=>{if(r.isConnected)draw();else document.removeEventListener('tc-online',h)};document.addEventListener('tc-online',h);
+}});
+
+/* ---------- Công cụ: Thống kê truy cập ---------- */
+TC.add({cat:'guide',id:'thongke',name:'Thống kê truy cập Tân Chi Số',desc:'Lượt truy cập theo ngày, theo cơ quan, công cụ được dùng nhiều nhất',icon:'grid',kw:'thong ke luot truy cap dem',open(r){
+  r.innerHTML='<p class="note">Đang tải…</p>';
+  O.start().then(async okk=>{
+    if(!okk){r.innerHTML=`<p class="note">${esc(O.why)}</p>`;return}
+    try{
+      const tong=await db.doc('vps-thong-ke/tong').get();const cc=await db.doc('vps-thong-ke/cong-cu').get();
+      let days=[];try{const from=dayKey(new Date(Date.now()-29*864e5));const q=await db.collection('vps-thong-ke').where('ngay','>=',from).get();days=q.docs.map(d=>d.data()).filter(x=>x.ngay>=from)}catch(e){days=null}
+      const D={};(days||[]).forEach(d=>D[d.ngay]=d);const arr=[];for(let i=29;i>=0;i--){const k=dayKey(new Date(Date.now()-i*864e5));arr.push([k,(D[k]||{}).n||0])}
+      const max=Math.max(1,...arr.map(x=>x[1]));const theo={};(days||[]).forEach(d=>Object.entries(d.theo||{}).forEach(([k,v])=>theo[k]=(theo[k]||0)+v));
+      const tools=Object.entries((cc.exists&&cc.data().c)||{}).sort((a,b)=>b[1]-a[1]).slice(0,15);
+      const nm=id=>{const t=TC.tools.find(x=>x.id===id);return t?t.name:id};const pf=id=>{const p=TC.profiles(true).find(x=>x.id===id);return p?p.name:id};
+      r.innerHTML=`<div class="kpis"><div><b>${Number(tong.exists?tong.data().n:0).toLocaleString('vi-VN')}</b><small>Tổng lượt truy cập</small></div><div><b>${arr.slice(-1)[0][1]}</b><small>Hôm nay</small></div><div><b>${arr.reduce((s,x)=>s+x[1],0)}</b><small>30 ngày qua</small></div></div>
+       ${days===null?'<p class="note">Biểu đồ theo ngày chỉ quản trị xem được khi hệ thống bắt buộc đăng nhập.</p>':`<div class="panel"><h3>30 ngày gần nhất</h3><div class="stat-b">${arr.map(([k,n])=>`<i style="height:${n/max*100}%" title="${k.slice(8)}/${k.slice(5,7)}: ${n}"></i>`).join('')}</div><p class="note">${arr[0][0].split('-').reverse().join('/')} → hôm nay</p></div>`}
+       <div class="two"><div class="panel"><h3>Theo cơ quan (đang chọn khi mở app)</h3><ul class="list">${Object.entries(theo).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span class="n">${esc(pf(k))}</span><b>${v}</b></li>`).join('')||'<li class="empty">Chưa có số liệu</li>'}</ul></div>
+       <div class="panel"><h3>Công cụ được dùng nhiều nhất</h3><ul class="list">${tools.map(([k,v])=>`<li><span class="n"><a href="#t-${esc(k)}">${esc(nm(k))}</a></span><b>${v}</b></li>`).join('')||'<li class="empty">Chưa có số liệu</li>'}</ul></div></div>
+       <p class="note">Chỉ đếm số lượt mở app và mở công cụ; không ghi nội dung, tên file hay danh tính người dùng.</p>`;
+    }catch(e){r.innerHTML='<p class="note">Không tải được thống kê: '+esc(e.message||e)+'</p>'}
+  });
+}});
+
+/* khởi động sau khi trang đã hiện, không làm chậm lần mở đầu */
+if(can())addEventListener('load',()=>setTimeout(()=>{if(navigator.onLine!==false)O.start()},1200));
+else setTimeout(paint,300);
+})();
