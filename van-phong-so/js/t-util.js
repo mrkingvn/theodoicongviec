@@ -41,47 +41,6 @@ add({id:'textdiff',name:'So sánh văn bản',desc:'Tô màu chỗ thêm, bớt 
   [['#d-fa','#d-a'],['#d-fb','#d-b']].forEach(([i,t])=>$(i,box).onchange=async e=>{const f=e.target.files[0];if(f)$(t,box).value=(await TC.fileText({file:f,name:f.name})).replace(/\[Trang \d+\]\n/g,'')});
   $('#d-go',box).onclick=()=>{const ops=TC.diff($('#d-a',box).value,$('#d-b',box).value);$('#d-o',box).innerHTML=TC.diffHtml(ops);$('#d-s',box).textContent=`${ops.filter(o=>o.op==='+').length} chỗ thêm, ${ops.filter(o=>o.op==='-').length} chỗ bớt.`}}});
 
-/* ===== ID Photo Studio ===== */
-const SIZES=[['3x4','Ảnh 3×4 (hồ sơ, CCCD)',30,40,'#ffffff'],['4x6','Ảnh 4×6 (hộ chiếu, bằng cấp)',40,60,'#ffffff'],['2x3','Ảnh 2×3 (thẻ)',20,30,'#ffffff'],['3.5x4.5','Visa Schengen 3,5×4,5',35,45,'#f2f2f2'],['5x5','Visa Mỹ 5×5',51,51,'#ffffff']];
-add({id:'idphoto',name:'ID Photo Studio',desc:'Ảnh thẻ: cắt đúng cỡ, thay nền trắng/xanh, chỉnh sáng, ghép tờ in 10×15 hoặc A4',icon:'photo',hot:1,open(r){r.innerHTML='';const box=el(`<div class="two"><div class="panel"><div class="row"><label class="btn" for="ip-cam">📷 Chụp ảnh</label><input id="ip-cam" type="file" accept="image/*" capture="user" hidden><label class="btn alt" for="ip-f">Chọn ảnh</label><input id="ip-f" type="file" accept="image/*,.heic" hidden></div>
-  <p class="note">Mẹo: đứng trước tường trơn sáng màu, nhìn thẳng, ánh sáng đều hai bên mặt. Kéo ảnh để căn mặt vào khung, đỉnh đầu chạm vạch trên, cằm chạm vạch dưới.</p>
-  <div class="ip-stage"><canvas id="ip-v" width="360" height="480"></canvas></div>
-  ${F('Phóng to','<input type="range" id="ip-z" min="0.3" max="3" step="0.01" value="1">')}</div>
-  <div class="panel"><div class="g2">${F('Cỡ ảnh',`<select id="ip-s">${SIZES.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</select>`)}${F('Màu nền','<select id="ip-b"><option value="">Giữ nền gốc</option><option value="#ffffff">Trắng</option><option value="#2f6db5">Xanh dương</option><option value="#dfe9f5">Xanh nhạt</option><option value="#f2f2f2">Xám nhạt</option></select>')}${F('Độ nhạy tách nền','<input type="range" id="ip-t" min="10" max="90" value="38">')}${F('Độ sáng','<input type="range" id="ip-l" min="-40" max="40" value="0">')}${F('Tương phản','<input type="range" id="ip-c" min="-30" max="40" value="0">')}${F('Làm mịn da','<input type="range" id="ip-sm" min="0" max="3" value="0">')}</div>
-  <div class="row"><canvas id="ip-o" class="ip-out"></canvas><div><p class="note">Tách nền tự động chỉ chính xác với phông nền trơn. Ảnh dùng cho hồ sơ chính thức cần đúng quy định của nơi nhận.</p></div></div>
-  <div class="g2">${F('Tờ in','<select id="ip-p"><option value="10x15">Giấy ảnh 10×15 cm</option><option value="A4">Giấy A4</option></select>')}${F('Số ảnh','<input type="number" id="ip-n" value="6" min="1" max="40">')}</div>
-  <div class="row"><button class="btn" id="ip-1" type="button">Tải ảnh lẻ (JPG 300 dpi)</button><button class="btn alt" id="ip-2" type="button">Tờ in PDF</button><button class="btn alt" id="ip-3" type="button">Tờ in JPG</button></div><div class="outw"></div></div></div>`);r.append(box);
-  const res=TC.out($('.outw',box));res.tool='ID Photo';const V=$('#ip-v',box),O=$('#ip-o',box);let src=null,st={x:0,y:0,z:1};
-  const sz=()=>SIZES.find(s=>s[0]===$('#ip-s',box).value);
-  const fitV=()=>{const s=sz();V.height=Math.round(V.width*s[3]/s[2])};
-  const drawV=()=>{fitV();const x=V.getContext('2d');x.fillStyle='#ddd';x.fillRect(0,0,V.width,V.height);if(!src){x.fillStyle='#888';x.font='16px sans-serif';x.textAlign='center';x.fillText('Chọn ảnh chân dung',V.width/2,V.height/2);return}
-    const base=Math.max(V.width/src.width,V.height/src.height)*st.z;const w=src.width*base,h=src.height*base;x.drawImage(src,V.width/2-w/2+st.x,V.height/2-h/2+st.y,w,h);
-    x.strokeStyle='rgba(179,18,28,.8)';x.setLineDash([6,5]);const t=V.height*.1,b=V.height*.78;x.beginPath();x.moveTo(0,t);x.lineTo(V.width,t);x.moveTo(0,b);x.lineTo(V.width,b);x.stroke();x.beginPath();x.ellipse(V.width/2,(t+b)/2,V.width*.3,(b-t)/2,0,0,Math.PI*2);x.stroke();x.setLineDash([]);render()};
-  const render=(dpi=300)=>{if(!src)return null;const s=sz();const W=Math.round(s[2]/25.4*dpi),H=Math.round(s[3]/25.4*dpi);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const k=W/V.width;const base=Math.max(V.width/src.width,V.height/src.height)*st.z*k;const w=src.width*base,h=src.height*base;
-    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(src,W/2-w/2+st.x*k,H/2-h/2+st.y*k,w,h);let d=x.getImageData(0,0,W,H);const p=d.data;
-    const L=+$('#ip-l',box).value,C=+$('#ip-c',box).value,cf=(259*(C+255))/(255*(259-C));for(let i=0;i<p.length;i+=4)for(let j=0;j<3;j++){let v=cf*(p[i+j]-128)+128+L;p[i+j]=v<0?0:v>255?255:v}
-    const sm=+$('#ip-sm',box).value;if(sm){const cp=new Uint8ClampedArray(p);const R=sm;for(let y=R;y<H-R;y++)for(let xx=R;xx<W-R;xx++){const i=(y*W+xx)*4;for(let j=0;j<3;j++){let s2=0,n=0;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const q=cp[((y+dy)*W+xx+dx)*4+j];if(Math.abs(q-cp[i+j])<22){s2+=q;n++}}p[i+j]=s2/n}}}
-    const bg=$('#ip-b',box).value;if(bg){const tol=+$('#ip-t',box).value;const mask=new Uint8Array(W*H);const ref=[];for(let xx=0;xx<W;xx+=4){ref.push(xx,(W*0+xx));}
-      let sr=0,sg=0,sb=0,cn=0;const edge=[];for(let xx=0;xx<W;xx++){edge.push(xx);edge.push((H-1)*W+xx)}for(let y=0;y<H*.7;y++){edge.push(y*W);edge.push(y*W+W-1)}
-      edge.forEach(i=>{if(i<W*4||i%W<3||i%W>W-4){sr+=p[i*4];sg+=p[i*4+1];sb+=p[i*4+2];cn++}});sr/=cn;sg/=cn;sb/=cn;
-      const near=i=>Math.hypot(p[i*4]-sr,p[i*4+1]-sg,p[i*4+2]-sb)<tol*1.6;const stack=edge.filter(i=>Math.floor(i/W)<H*.7&&near(i));stack.forEach(i=>mask[i]=1);
-      while(stack.length){const i=stack.pop();const y=Math.floor(i/W),xx=i%W;for(const n of[xx>0?i-1:-1,xx<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1]){if(n>=0&&!mask[n]&&near(n)){mask[n]=1;stack.push(n)}}}
-      const bc=[parseInt(bg.slice(1,3),16),parseInt(bg.slice(3,5),16),parseInt(bg.slice(5,7),16)];
-      for(let i=0;i<W*H;i++){let a=mask[i];if(!a){const y=Math.floor(i/W),xx=i%W;let nb=0;for(const n of[i-1,i+1,i-W,i+W])if(n>=0&&n<W*H&&mask[n])nb++;a=nb/8}if(a)for(let j=0;j<3;j++)p[i*4+j]=p[i*4+j]*(1-a)+bc[j]*a}}
-    x.putImageData(d,0,0);if(dpi===300){O.width=W;O.height=H;O.getContext('2d').drawImage(c,0,0)}return c};
-  const load=async f=>{if(!f)return;src=await TC.imgCanvas({file:f,name:f.name},2400);st={x:0,y:0,z:1};$('#ip-z',box).value=1;drawV()};
-  $('#ip-f',box).onchange=e=>load(e.target.files[0]);$('#ip-cam',box).onchange=e=>load(e.target.files[0]);
-  let dg=null;V.addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY,st.x,st.y];V.setPointerCapture(e.pointerId)});V.addEventListener('pointermove',e=>{if(!dg)return;const k=V.width/V.getBoundingClientRect().width;st.x=dg[2]+(e.clientX-dg[0])*k;st.y=dg[3]+(e.clientY-dg[1])*k;drawV()});V.addEventListener('pointerup',()=>dg=null);
-  V.addEventListener('wheel',e=>{e.preventDefault();st.z=Math.max(.3,Math.min(3,st.z*(e.deltaY<0?1.05:.95)));$('#ip-z',box).value=st.z;drawV()},{passive:false});
-  $('#ip-z',box).oninput=e=>{st.z=+e.target.value;drawV()};
-  let tm;$$('#ip-s,#ip-b,#ip-t,#ip-l,#ip-c,#ip-sm',box).forEach(i=>i.oninput=i.onchange=()=>{if(i.id==='ip-s'){const s=sz();$('#ip-b',box).value=s[4]}clearTimeout(tm);tm=setTimeout(drawV,120)});
-  const sheet=async()=>{const c=render();if(!c)throw new Error('Hãy chọn ảnh.');const s=sz();const pap=$('#ip-p',box).value;const [PW,PH]=pap==='A4'?[210,297]:[100,150];const dpi=300,px=v=>Math.round(v/25.4*dpi);const S=document.createElement('canvas');S.width=px(PW);S.height=px(PH);const x=S.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S.width,S.height);
-    const g=3,m=5;const cols=Math.floor((PW-2*m+g)/(s[2]+g)),rows=Math.floor((PH-2*m+g)/(s[3]+g));const n=Math.min(+$('#ip-n',box).value||6,cols*rows);const ox=(PW-(cols*(s[2]+g)-g))/2,oy=m;
-    for(let i=0;i<n;i++){const cx=i%cols,cy=Math.floor(i/cols);const X=px(ox+cx*(s[2]+g)),Y=px(oy+cy*(s[3]+g));x.drawImage(c,X,Y,px(s[2]),px(s[3]));x.strokeStyle='#bbb';x.lineWidth=1;x.strokeRect(X-.5,Y-.5,px(s[2])+1,px(s[3])+1)}return{S,PW,PH,n}};
-  $('#ip-1',box).onclick=()=>TC.busy($('#ip-1',box),async()=>{res.clear();const c=render();if(!c)throw new Error('Hãy chọn ảnh.');res.file(`anh-the-${sz()[0]}.jpg`,await TC.canvasBlob(c,'image/jpeg',.95))},res);
-  $('#ip-2',box).onclick=()=>TC.busy($('#ip-2',box),async()=>{res.clear();const {S,PW,PH,n}=await sheet();const d=await PDFLib.PDFDocument.create();const im=await TC.embedCanvas(d,S,false,.95);d.addPage([TC.mm(PW),TC.mm(PH)]).drawImage(im,{x:0,y:0,width:TC.mm(PW),height:TC.mm(PH)});res.file(`to-in-anh-the-${sz()[0]}.pdf`,new Blob([await d.save()],{type:'application/pdf'}),`${n} ảnh — in đúng 100%, không co giãn`)},res);
-  $('#ip-3',box).onclick=()=>TC.busy($('#ip-3',box),async()=>{res.clear();const {S,n}=await sheet();res.file(`to-in-anh-the-${sz()[0]}.jpg`,await TC.canvasBlob(S,'image/jpeg',.95),n+' ảnh')},res);
-  drawV()}});
 
 /* ===== ZIP ===== */
 add({id:'zip',name:'Giải nén & nén tệp',desc:'Mở file ZIP xem, lấy từng tệp; gom nhiều tệp thành một file ZIP',icon:'zip',open(r){TC.simple(r,{name:'ZIP',accept:'',multi:1,hint:'Chọn 1 file .zip để giải nén, hoặc nhiều file để nén',
