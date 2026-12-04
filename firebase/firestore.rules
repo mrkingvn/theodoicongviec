@@ -26,6 +26,11 @@ service cloud.firestore {
 
     // Cấu hình: ai cũng đọc được (để biết có bắt buộc đăng nhập không); chỉ quản trị sửa.
     // Quản trị khởi tạo: tài khoản Google có UID dưới đây (tự tạo cấu hình khi đăng nhập lần đầu).
+    // Khoá AI dùng chung (Gemini/Groq miễn phí) cho Tân Chi Số: chỉ tài khoản đã duyệt đọc, quản trị ghi
+    match /cau-hinh/ai {
+      allow get: if approved() || isAdmin();
+      allow write: if isAdmin();
+    }
     match /cau-hinh/chung {
       allow get: if true;
       allow create: if signed() && request.auth.uid == 'kbPOfB0utUg6V9RMV3GBl8M9Jg22'

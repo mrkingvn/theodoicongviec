@@ -37,8 +37,8 @@ const loadG=()=>{let raw={};try{raw=JSON.parse(localStorage.getItem('tanchi-cfg'
   g.profiles.forEach(p=>{const d=P_DEF.find(x=>x.id===p.id)||P_DEF.find(x=>x.id==='hoi');for(const k of P_KEYS)if(p[k]==null)p[k]=d[k]});
   P_KEYS.forEach(k=>{if(k in g&&k!=='name')delete g[k]});return g};
 let G=loadG();
-const SK='tanchi-skey';try{if(G.keySession&&!G.apiKey)G.apiKey=sessionStorage.getItem(SK)||''}catch(e){}
-const persist=()=>{try{if(G.keySession){sessionStorage.setItem(SK,G.apiKey||'');localStorage.setItem('tanchi-cfg',JSON.stringify({...G,apiKey:''}))}else{sessionStorage.removeItem(SK);localStorage.setItem('tanchi-cfg',JSON.stringify(G))}}catch(e){}};
+const SK='tanchi-skey',KK=['apiKey','geminiKey','groqKey'];try{if(G.keySession){const o=JSON.parse(sessionStorage.getItem(SK)||'null');if(o&&typeof o==='object')KK.forEach(k=>{if(!G[k])G[k]=o[k]||''});else if(!G.apiKey)G.apiKey=sessionStorage.getItem(SK)||''}}catch(e){}
+const persist=()=>{try{if(G.keySession){const o={},c={...G};KK.forEach(k=>{o[k]=G[k]||'';c[k]=''});sessionStorage.setItem(SK,JSON.stringify(o));localStorage.setItem('tanchi-cfg',JSON.stringify(c))}else{sessionStorage.removeItem(SK);localStorage.setItem('tanchi-cfg',JSON.stringify(G))}}catch(e){}};
 TC.P=()=>G.profiles.find(p=>p.id===G.cur&&p.on!==false)||G.profiles.find(p=>p.on!==false)||G.profiles[0];
 const KORD={dang:0,hd:1,cq:2,mt:3};const kSort=l=>l.map((p,i)=>[p,i]).sort((a,b)=>((KORD[a[0].kind]??9)-(KORD[b[0].kind]??9))||(a[1]-b[1])).map(x=>x[0]);TC.KORD=KORD;
 TC.profiles=(all)=>kSort(all?G.profiles:G.profiles.filter(p=>p.on!==false));
@@ -90,7 +90,8 @@ const caps={};
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
 const LOCAL={
  downloads:()=>({async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:'saved'}}}),
- sample:()=>{if(!TC.C.apiKey)return null;const f=async(input,opt={})=>{
+ sample:()=>TC.pickAI?TC.pickAI(()=>LOCAL.claudeS()):LOCAL.claudeS(),
+ claudeS:()=>{if(!TC.C.apiKey)return null;const f=async(input,opt={})=>{
    const msgs=(typeof input==='string'?[{role:'user',content:input}]:input).map(m=>({role:m.role,content:m.content}));
    if(opt.images&&opt.images.length){const last=msgs[msgs.length-1];const ims=[];for(const b of opt.images)ims.push({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}});last.content=[...ims,{type:'text',text:String(last.content)}]}
    const model=opt.modelTier==='quick'?'claude-haiku-5-5':(TC.C.model||'claude-sonnet-5-5');
@@ -102,7 +103,7 @@ const LOCAL={
      if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.text){text+=ev.delta.text;opt.onText&&opt.onText({text,delta:ev.delta.text})}
      if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason==='max_tokens')trunc=true;
      if(ev.type==='error')throw Object.assign(new Error('Lỗi dịch vụ AI: '+(ev.error&&ev.error.message)),{code:'api'})}}
-   return{text,truncated:trunc}};f.limits=async()=>({images:true});return f},
+   return{text,truncated:trunc}};f.limits=async()=>({images:true});f.nguon='Claude';return f},
  dictation:()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||/Electron/.test(navigator.userAgent))return null;const H={p:[],f:[],s:[]};let rec=null;const st=(state,reason)=>H.s.forEach(h=>h({state,reason}));
    return{start(){rec=new SR();rec.lang='vi-VN';rec.continuous=true;rec.interimResults=true;rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)H.f.forEach(h=>h({text:t.trim()}));else part+=t}if(part)H.p.forEach(h=>h({text:part}))};rec.onend=()=>st('idle','stopped');rec.onerror=ev=>st('idle',ev.error);rec.start();st('listening');return Promise.resolve()},
      stop(){if(rec)rec.stop();return Promise.resolve()},onPartial(h){H.p.push(h)},onFinal(h){H.f.push(h)},onState(h){H.s.push(h)}}},
@@ -119,11 +120,11 @@ TC.save=async(name,data,btn)=>{
 TC.copy=async(text,btn)=>{const o=btn&&btn.textContent;try{await navigator.clipboard.writeText(text);if(btn)btn.textContent='Đã chép ✓'}catch(e){if(btn)btn.textContent='Hãy bôi đen để chép'}if(btn)setTimeout(()=>btn.textContent=o,1800)};
 
 /* ---------- AI ---------- */
-TC.ai=async(input,opt={})=>{const s=await TC.cap('sample');if(!s)throw Object.assign(new Error(TC.standalone?'Chưa có khoá AI: vào Cài đặt để nhập khoá Claude API.':'Trợ lý AI chưa sẵn sàng.'),{code:'unavailable'});return s(input,opt)};
-TC.aiJson=async(prompt,opt={})=>{const s=await TC.cap('sample');if(!s)throw new Error(TC.standalone?'Chưa có khoá AI: vào Cài đặt để nhập khoá Claude API.':'Trợ lý AI chưa sẵn sàng.');
+TC.ai=async(input,opt={})=>{const s=await TC.cap('sample');if(!s)throw Object.assign(new Error(TC.standalone?(TC.aiChuaCo||'Chưa có khoá AI: vào Cài đặt để nhập khoá.'):'Trợ lý AI chưa sẵn sàng.'),{code:'unavailable'});return s(input,opt)};
+TC.aiJson=async(prompt,opt={})=>{const s=await TC.cap('sample');if(!s)throw new Error(TC.standalone?(TC.aiChuaCo||'Chưa có khoá AI: vào Cài đặt để nhập khoá.'):'Trợ lý AI chưa sẵn sàng.');
   const r=await s(prompt+'\n\nChỉ trả về JSON hợp lệ, không giải thích, không bọc trong ```.',opt);let t=r.text.trim().replace(/^```(json)?/i,'').replace(/```$/,'').trim();
   const a=t.search(/[\[{]/);if(a>0)t=t.slice(a);const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(b>0)t=t.slice(0,b+1);return JSON.parse(t)};
-TC.aiErr=e=>e&&e.code==='not_granted'?'Chưa được cấp quyền dùng trợ lý AI.':e&&e.code==='rate_limited'?'Trợ lý đang quá tải, thử lại sau ít phút.':e&&e.name==='AbortError'?'Đã dừng.':(e&&e.message)||'Có lỗi khi gọi trợ lý.';
+TC.aiErr=e=>e&&e.code==='not_granted'?'Chưa được cấp quyền dùng trợ lý AI.':e&&e.code==='rate_limited'?(e.message||'Trợ lý đang quá tải, thử lại sau ít phút.'):e&&e.name==='AbortError'?'Đã dừng.':(e&&e.message)||'Có lỗi khi gọi trợ lý.';
 
 /* ---------- lưu trữ cá nhân (db, dự phòng localStorage) ---------- */
 let dbP=null;
