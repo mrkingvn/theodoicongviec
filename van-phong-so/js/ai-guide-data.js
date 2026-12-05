@@ -33,6 +33,7 @@ part('khoa','Lấy khoá AI miễn phí','Hướng dẫn từng bước lấy kh
   ['Tạo khoá','Bấm <b>Create API Key</b>, đặt tên “Tan Chi So”, bấm Submit/Create.'],
   ['Sao chép ngay','Khoá bắt đầu bằng <b>gsk_</b> và <b>chỉ hiện một lần</b>: bấm Copy ngay. Lỡ đóng mất thì xoá khoá đó và tạo khoá mới.'],
   ['Dán vào Tân Chi Số','Cài đặt → Trợ lý AI → ô “Khoá Groq” → Lưu → Thử kết nối.']]],
+ ['tip','Gói miễn phí của Groq: khoảng 30 lượt mỗi phút, 1.000 lượt và 200.000 token mỗi ngày, nhưng chỉ 8.000 token mỗi phút — nên mỗi lần chỉ gửi được văn bản ngắn (2–3 trang), và cả ngày khoảng vài chục yêu cầu soạn thảo. Giới hạn tính chung cho cả tài khoản Groq: tạo thêm khoá không được thêm lượt.'],
  ['tip','Groq rất nhanh nhưng không đọc được ảnh và văn tiếng Việt kém Gemini một chút. Để mục “Nguồn AI” ở chế độ <b>Tự động</b>: app ưu tiên Gemini; khi Gemini báo hết lượt, chọn tạm Groq.'],
  ['h','C. Giữ khoá an toàn'],
  ['ul',['Khoá giống mật khẩu: không gửi qua Zalo, không dán lên nhóm, không chụp màn hình.','Nếu nghi bị lộ: vào lại trang lấy khoá, xoá khoá cũ (biểu tượng thùng rác), tạo khoá mới, dán lại vào Tân Chi Số.','Dùng máy chung của cơ quan: trong Cài đặt bật “Chỉ nhớ khoá đến khi đóng trình duyệt”.','Gói miễn phí có giới hạn số lượt mỗi phút và mỗi ngày. Khi báo “hết lượt”, chờ vài phút hoặc hôm sau dùng tiếp — không bị tính tiền.']]]);

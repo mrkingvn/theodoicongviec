@@ -49,9 +49,13 @@ async function groqModel(key){const ck='vps-ai-gq';try{const c=JSON.parse(localS
   try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),m}))}catch(e){}return m}
 function groq(key,label){const f=async(input,opt={})=>{
   if(opt.images&&opt.images.length)throw err('Nguồn Groq không đọc được ảnh — chọn Gemini trong Cài đặt → Trợ lý AI.','api');
-  const model=await groqModel(key);
-  const r=await net(GQ+'chat/completions',{method:'POST',signal:opt.signal,headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,stream:true,max_tokens:8000,messages:msgsOf(input)})});
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}if(r.status===429)throw err('Groq đã hết lượt miễn phí trong lúc này — chờ ít phút rồi thử lại.','rate_limited');if(r.status===401)throw err('Khoá Groq không đúng — kiểm tra lại trong Cài đặt.','api');if(r.status===404){try{localStorage.removeItem('vps-ai-gq')}catch(e){}}throw err('Lỗi Groq: '+(m||r.status),'api')}
+  const model=await groqModel(key);const ms=msgsOf(input);
+  /* Gói miễn phí của Groq giới hạn ~8.000 token mỗi phút, tính cả phần trả lời dự kiến: ước lượng để không bị từ chối */
+  const est=Math.ceil(ms.reduce((n,m)=>n+m.content.length,0)/2.2)+60;
+  if(est>6200)throw err('Văn bản quá dài cho Groq miễn phí (mỗi lần chỉ khoảng 2–3 trang). Hãy rút ngắn, chia làm nhiều lần, hoặc chọn nguồn Gemini trong Cài đặt.','api');
+  const body={model,stream:true,max_tokens:Math.max(800,Math.min(4096,7600-est)),messages:ms};if(/gpt-oss/.test(model))body.reasoning_effort='low';
+  const r=await net(GQ+'chat/completions',{method:'POST',signal:opt.signal,headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify(body)});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}if(r.status===413)throw err('Văn bản quá dài cho Groq miễn phí — rút ngắn hoặc chọn Gemini.','api');if(r.status===429)throw err(/per day|TPD|RPD/i.test(m)?'Groq đã hết lượt miễn phí của hôm nay — dùng tiếp vào ngày mai, hoặc chọn Gemini.':'Groq đang giới hạn theo phút — chờ khoảng 1 phút rồi thử lại.','rate_limited');if(r.status===401)throw err('Khoá Groq không đúng — kiểm tra lại trong Cài đặt.','api');if(r.status===404){try{localStorage.removeItem('vps-ai-gq')}catch(e){}}throw err('Lỗi Groq: '+(m||r.status),'api')}
   let text='',trunc=false;
   await sse(r,ev=>{const c=(ev.choices||[])[0];if(!c)return;const t=(c.delta||{}).content||'';if(t){text+=t;opt.onText&&opt.onText({text,delta:t})}if(c.finish_reason==='length')trunc=true},opt.signal);
   return {text,truncated:trunc}};f.limits=async()=>({images:false});f.nguon=label;return f}
