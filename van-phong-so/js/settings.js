@@ -21,7 +21,7 @@ TC.settingsView=V=>{
    <p class="note" id="s-ainow"></p>
    ${F('Nguồn AI dùng cho các công cụ','<select id="s-src"><option value="auto">Tự động (khuyên dùng)</option><option value="gemini">Gemini (Google) — miễn phí</option><option value="groq">Groq — miễn phí, dự phòng</option><option value="claude">Claude (Anthropic) — trả phí</option></select>')}
    <p class="note" id="s-srcmo"></p>
-   ${F('Khoá Gemini (bắt đầu bằng AIza) — lấy miễn phí tại aistudio.google.com/apikey','<input type="password" id="s-kg" autocomplete="off" placeholder="AIza...">')}
+   ${F('Khoá Gemini (bắt đầu bằng AQ. hoặc AIza) — lấy miễn phí tại aistudio.google.com/apikey','<input type="password" id="s-kg" autocomplete="off" placeholder="AQ.… hoặc AIza…">')}
    ${F('Khoá Groq (bắt đầu bằng gsk_) — lấy miễn phí tại console.groq.com/keys','<input type="password" id="s-kq" autocomplete="off" placeholder="gsk_...">')}
    <details><summary class="note">Khoá Claude (trả phí) và mô hình</summary>
    ${F('Khoá Claude API (bắt đầu bằng sk-ant-)','<input type="password" id="s-key" autocomplete="off" placeholder="sk-ant-...">')}
@@ -56,8 +56,8 @@ TC.settingsView=V=>{
    const S=TC.AISRC[$('#s-src').value];$('#s-srcmo').textContent=S?S.mo:'';const now=TC.aiDangDung?TC.aiDangDung():'';$('#s-ainow').innerHTML=now?'Đang dùng: <b>'+esc(now)+'</b>':'<b>Chưa có nguồn AI.</b> Dán khoá Gemini miễn phí bên dưới (3 phút), hoặc đăng nhập tài khoản đã duyệt để dùng khoá chung của xã (nếu quản trị đã đặt).'};
  aiShow();$('#s-src').onchange=()=>{const S=TC.AISRC[$('#s-src').value];$('#s-srcmo').textContent=S?S.mo:''};
  document.addEventListener('tc-online',()=>{if($('#s-ainow'))aiShow()});
- $('#s-ksave').onclick=()=>{const o={model:$('#s-model').value,aiSrc:$('#s-src').value};const chk=[['s-key','apiKey',/^sk-ant-/,'Khoá Claude phải bắt đầu bằng sk-ant-'],['s-kg','geminiKey',/^AIza[\w-]{20,}$/,'Khoá Gemini phải bắt đầu bằng AIza (khoảng 39 ký tự)'],['s-kq','groqKey',/^gsk_\w{20,}$/,'Khoá Groq phải bắt đầu bằng gsk_']];
-   for(const [id,k,re,msg] of chk){const v=$('#'+id).value.trim().replace(/\s+/g,'');if(!v||v.startsWith('••'))continue;if(!re.test(v)){$('#s-kst').textContent=msg+'. Hãy chép lại đủ, không thừa dấu cách.';return}o[k]=v}
+ $('#s-ksave').onclick=()=>{const o={model:$('#s-model').value,aiSrc:$('#s-src').value};const chk=[['s-key','apiKey',/^sk-ant-/,'Khoá Claude phải bắt đầu bằng sk-ant-'],['s-kg','geminiKey',/^(AIza|AQ\.)[\w.\-]{20,}$/,'Khoá Gemini phải bắt đầu bằng AIza hoặc AQ.'],['s-kq','groqKey',/^gsk_[\w]{20,}$/,'Khoá Groq phải bắt đầu bằng gsk_']];
+   for(const [id,k,re,msg] of chk){const v=$('#'+id).value.replace(/[\s\u200b\u00a0"'`]+/g,'');if(!v||v.startsWith('••'))continue;if(!re.test(v)){$('#s-kst').textContent=msg+'. Hãy chép lại đủ, không thừa dấu cách.';return}o[k]=v}
    TC.saveCfg(o);aiShow();$('#s-kst').textContent='Đã lưu ✓ — bấm "Thử kết nối" để kiểm tra.'};
  $('#s-ksess').checked=!!TC.C.keySession;$('#s-ksess').onchange=e=>{TC.saveCfg({keySession:e.target.checked});$('#s-kst').textContent=e.target.checked?'Khoá sẽ tự quên khi đóng trình duyệt.':'Khoá được nhớ lâu dài trên máy này.'};
  $('#s-kdel').onclick=()=>{if(!confirm('Xoá tất cả khoá AI trên máy này?'))return;TC.saveCfg({apiKey:'',geminiKey:'',groqKey:''});aiShow();$('#s-kst').textContent='Đã xoá các khoá.'};

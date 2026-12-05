@@ -22,7 +22,7 @@ part('khoa','Lấy khoá AI miễn phí','Hướng dẫn từng bước lấy kh
   ['Đăng nhập Gmail','Chọn tài khoản Gmail của mình (người dùng phải từ 18 tuổi). Không dùng chung Gmail của người khác.'],
   ['Đồng ý điều khoản','Lần đầu vào, Google hiện bảng điều khoản sử dụng: đánh dấu đồng ý rồi bấm tiếp tục. Nếu hỏi quốc gia, chọn Việt Nam.'],
   ['Tạo khoá','Bấm nút <b>Create API key</b> (Tạo khoá API). Nếu được hỏi tên khoá, gõ “Tan Chi So”; nếu được hỏi dự án (project), chọn dự án có sẵn hoặc “Create … in a new project”. Bấm tạo.'],
-  ['Sao chép khoá','Khoá hiện ra là một dãy bắt đầu bằng <b>AIza</b>, dài khoảng 39 ký tự. Bấm biểu tượng sao chép (hai ô vuông chồng nhau) bên cạnh khoá.'],
+  ['Sao chép khoá','Khoá hiện ra là một dãy ký tự dài, bắt đầu bằng <b>AQ.</b> (khoá kiểu mới, Google cấp từ năm 2026) hoặc <b>AIza</b> (kiểu cũ) — cả hai đều dùng được. Bấm biểu tượng sao chép (hai ô vuông chồng nhau) bên cạnh khoá.'],
   ['Dán vào Tân Chi Số','Mở Tân Chi Số → Cài đặt → Trợ lý AI → dán vào ô <b>Khoá Gemini</b> → Lưu → Thử kết nối.'],
   ['Xong','Không cần nhập thẻ thanh toán. Lần sau cần xem lại khoá, vào lại aistudio.google.com/apikey.']]],
  ['warn','Gói miễn phí của Gemini: Google được dùng nội dung gửi lên và câu trả lời để cải tiến sản phẩm, và nhân viên của Google có thể đọc. Vì vậy <b>tuyệt đối không gửi tài liệu mật, thông tin cá nhân của người dân</b> (họ tên kèm CCCD, địa chỉ, số điện thoại, hồ sơ đất đai, hộ nghèo…). Dùng công cụ “Che thông tin trước khi gửi AI” trước.'],
@@ -89,7 +89,7 @@ part('hoidap','Hỏi đáp thường gặp','',[
  ['faq',[
   ['Dùng có mất tiền không?','Không, nếu dùng khoá Gemini hoặc Groq gói miễn phí (không nhập thẻ thanh toán). Hết lượt thì chỉ phải chờ, không bị tính tiền.'],
   ['Báo “hết lượt miễn phí” thì làm gì?','Chờ vài phút (giới hạn theo phút) hoặc dùng tiếp hôm sau (giới hạn theo ngày). Có thể chọn tạm nguồn Groq trong Cài đặt → Trợ lý AI.'],
-  ['Báo “Khoá không đúng”?','Chép lại khoá cho đủ (Gemini bắt đầu bằng AIza, Groq bắt đầu bằng gsk_), không thừa dấu cách. Nếu vẫn lỗi, tạo khoá mới.'],
+  ['Báo “Khoá không đúng”?','Chép lại khoá cho đủ (Gemini bắt đầu bằng AQ. hoặc AIza, Groq bắt đầu bằng gsk_), không thừa dấu cách, không thiếu ký tự ở đầu/cuối. Nếu vẫn lỗi, tạo khoá mới.'],
   ['AI trả lời bằng tiếng Anh?','Thêm câu “Trả lời bằng tiếng Việt” vào cuối câu lệnh.'],
   ['Tài liệu quá dài?','Chỉ đưa phần cần thiết (vài trang liên quan). Tài liệu rất dài nên chia làm nhiều lần.'],
   ['Không có mạng có dùng được không?','Trợ lý AI cần mạng. Các công cụ khác của Tân Chi Số (PDF, Word, ảnh thẻ, che thông tin, soát bản nháp…) vẫn chạy không cần mạng.'],

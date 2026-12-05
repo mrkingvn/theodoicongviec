@@ -4,7 +4,7 @@
 'use strict';
 const SRC={
   auto:{ten:'Tự động',mo:'Dùng nguồn có sẵn theo thứ tự: khoá riêng → khoá chung của xã'},
-  gemini:{ten:'Gemini (Google) — miễn phí',mo:'Viết tiếng Việt tốt, đọc được ảnh. Gói miễn phí: Google được dùng nội dung để cải tiến sản phẩm — không gửi thông tin cá nhân, tài liệu mật.',link:'https://aistudio.google.com/apikey',dau:'AIza'},
+  gemini:{ten:'Gemini (Google) — miễn phí',mo:'Viết tiếng Việt tốt, đọc được ảnh. Gói miễn phí: Google được dùng nội dung để cải tiến sản phẩm — không gửi thông tin cá nhân, tài liệu mật.',link:'https://aistudio.google.com/apikey',dau:'AQ. / AIza'},
   groq:{ten:'Groq — miễn phí, dự phòng',mo:'Rất nhanh, không đọc ảnh, tiếng Việt khá. Dùng khi Gemini hết lượt.',link:'https://console.groq.com/keys',dau:'gsk_'},
   claude:{ten:'Claude (Anthropic) — trả phí',mo:'Viết văn bản hành chính tốt nhất; trả tiền theo lượng dùng; không dùng dữ liệu để huấn luyện.',link:'https://console.anthropic.com',dau:'sk-ant-'}};
 TC.AISRC=SRC;
@@ -32,8 +32,9 @@ function gemini(key,label){const f=async(input,opt={})=>{
   const model=await geminiModel(key,opt.modelTier==='quick');
   const r=await net(GM+'models/'+model+':streamGenerateContent?alt=sse&key='+encodeURIComponent(key),{method:'POST',signal:opt.signal,headers:{'content-type':'application/json'},body:JSON.stringify({contents,generationConfig:{maxOutputTokens:8192}})});
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
+    if(r.status===429&&/limit:\s*0\b/.test(m))throw err('Khoá Gemini này chưa được cấp lượt miễn phí (limit: 0). Vào aistudio.google.com, tạo khoá trong một dự án (project) mới rồi dán lại; hoặc dùng Groq.','rate_limited');
     if(r.status===429)throw err('Gemini đã hết lượt miễn phí trong lúc này — chờ ít phút (hoặc sang ngày mới) rồi thử lại, hoặc chọn nguồn Groq trong Cài đặt.','rate_limited');
-    if(r.status===400&&/API key/i.test(m)||r.status===403)throw err('Khoá Gemini không đúng hoặc chưa được bật — kiểm tra lại trong Cài đặt → Trợ lý AI.','api');
+    if(r.status===400&&/API key/i.test(m)||r.status===401||r.status===403)throw err('Khoá Gemini không dùng được ('+(m||r.status)+'). Hãy chép lại khoá cho đủ; nếu vẫn lỗi, vào aistudio.google.com/apikey tạo khoá mới rồi dán lại.','api');
     if(r.status===404){try{localStorage.removeItem('vps-ai-gm')}catch(e){}}
     throw err('Lỗi Gemini: '+(m||r.status),'api')}
   let text='',trunc=false;
