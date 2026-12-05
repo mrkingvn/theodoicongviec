@@ -23,6 +23,7 @@ TC.settingsView=V=>{
    <p class="note" id="s-srcmo"></p>
    ${F('Khoá Gemini (bắt đầu bằng AQ. hoặc AIza) — lấy miễn phí tại aistudio.google.com/apikey','<input type="password" id="s-kg" autocomplete="off" placeholder="AQ.… hoặc AIza…">')}
    ${F('Khoá Groq (bắt đầu bằng gsk_) — lấy miễn phí tại console.groq.com/keys','<input type="password" id="s-kq" autocomplete="off" placeholder="gsk_...">')}
+   <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-gflash"> Dùng Gemini Flash cho việc soạn thảo (viết tốt hơn nhưng gói miễn phí chỉ khoảng 20 lượt/ngày; hết lượt tự chuyển về Flash-Lite ~500 lượt/ngày)</label>
    <details><summary class="note">Khoá Claude (trả phí) và mô hình</summary>
    ${F('Khoá Claude API (bắt đầu bằng sk-ant-)','<input type="password" id="s-key" autocomplete="off" placeholder="sk-ant-...">')}
    ${F('Mô hình Claude','<select id="s-model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 — cân bằng (khuyên dùng)</option><option value="claude-opus-5-5">Claude Opus 5.5 — viết tốt nhất, chi phí cao</option><option value="claude-haiku-5-5">Claude Haiku 5.5 — nhanh, rẻ</option></select>')}</details>
@@ -59,6 +60,7 @@ TC.settingsView=V=>{
  $('#s-ksave').onclick=()=>{const o={model:$('#s-model').value,aiSrc:$('#s-src').value};const chk=[['s-key','apiKey',/^sk-ant-/,'Khoá Claude phải bắt đầu bằng sk-ant-'],['s-kg','geminiKey',/^(AIza|AQ\.)[\w.\-]{20,}$/,'Khoá Gemini phải bắt đầu bằng AIza hoặc AQ.'],['s-kq','groqKey',/^gsk_[\w]{20,}$/,'Khoá Groq phải bắt đầu bằng gsk_']];
    for(const [id,k,re,msg] of chk){const v=$('#'+id).value.replace(/[\s\u200b\u00a0"'`]+/g,'');if(!v||v.startsWith('••'))continue;if(!re.test(v)){$('#s-kst').textContent=msg+'. Hãy chép lại đủ, không thừa dấu cách.';return}o[k]=v}
    TC.saveCfg(o);aiShow();$('#s-kst').textContent='Đã lưu ✓ — bấm "Thử kết nối" để kiểm tra.'};
+ $('#s-gflash').checked=!!TC.C.gemFlash;$('#s-gflash').onchange=e=>{TC.saveCfg({gemFlash:e.target.checked});$('#s-kst').textContent=e.target.checked?'Đã bật Gemini Flash cho việc soạn thảo.':'Dùng Gemini Flash-Lite (nhiều lượt hơn).'};
  $('#s-ksess').checked=!!TC.C.keySession;$('#s-ksess').onchange=e=>{TC.saveCfg({keySession:e.target.checked});$('#s-kst').textContent=e.target.checked?'Khoá sẽ tự quên khi đóng trình duyệt.':'Khoá được nhớ lâu dài trên máy này.'};
  $('#s-kdel').onclick=()=>{if(!confirm('Xoá tất cả khoá AI trên máy này?'))return;TC.saveCfg({apiKey:'',geminiKey:'',groqKey:''});aiShow();$('#s-kst').textContent='Đã xoá các khoá.'};
  $('#s-ktest').onclick=()=>TC.busy($('#s-ktest'),async()=>{$('#s-kst').textContent='Đang thử…';try{const s=await TC.cap('sample');if(!s)throw new Error(TC.aiChuaCo);const r=await TC.ai('Trả lời đúng một câu tiếng Việt: "Sẵn sàng hỗ trợ cán bộ xã."',{modelTier:'quick'});$('#s-kst').textContent='Kết nối tốt ✓ — '+(s.nguon||'AI')+' trả lời: '+r.text.trim().slice(0,60)}catch(e){$('#s-kst').textContent=TC.aiErr?TC.aiErr(e):e.message}},{err:m=>$('#s-kst').textContent=m});

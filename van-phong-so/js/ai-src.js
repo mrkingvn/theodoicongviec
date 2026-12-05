@@ -29,17 +29,21 @@ async function geminiModel(key,quick){
 function gemini(key,label){const f=async(input,opt={})=>{
   const ms=msgsOf(input);const contents=ms.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
   if(opt.images&&opt.images.length){const last=contents[contents.length-1];for(const b of opt.images)last.parts.unshift({inline_data:{mime_type:b.type||'image/jpeg',data:await b64(b)}})}
-  const model=await geminiModel(key,opt.modelTier==='quick');
-  const r=await net(GM+'models/'+model+':streamGenerateContent?alt=sse&key='+encodeURIComponent(key),{method:'POST',signal:opt.signal,headers:{'content-type':'application/json'},body:JSON.stringify({contents,generationConfig:{maxOutputTokens:8192}})});
+  /* Gói miễn phí: Flash-Lite ~500 lượt/ngày, Flash chỉ ~20 lượt/ngày → mặc định Flash-Lite; bật "Flash" trong Cài đặt thì hết lượt tự lùi về Flash-Lite */
+  const lite=await geminiModel(key,true),full=await geminiModel(key,false);
+  let model=(TC.C.gemFlash&&opt.modelTier!=='quick')?full:lite;
+  const call=m=>net(GM+'models/'+m+':streamGenerateContent?alt=sse&key='+encodeURIComponent(key),{method:'POST',signal:opt.signal,headers:{'content-type':'application/json'},body:JSON.stringify({contents,generationConfig:{maxOutputTokens:8192}})});
+  let r=await call(model);
+  if(r.status===429&&model!==lite){model=lite;r=await call(model)}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
     if(r.status===429&&/limit:\s*0\b/.test(m))throw err('Khoá Gemini này chưa được cấp lượt miễn phí (limit: 0). Vào aistudio.google.com, tạo khoá trong một dự án (project) mới rồi dán lại; hoặc dùng Groq.','rate_limited');
-    if(r.status===429)throw err('Gemini đã hết lượt miễn phí trong lúc này — chờ ít phút (hoặc sang ngày mới) rồi thử lại, hoặc chọn nguồn Groq trong Cài đặt.','rate_limited');
+    if(r.status===429)throw err(/per.?day|PerDay|RPD/i.test(m)?'Gemini đã hết lượt miễn phí của hôm nay (lượt mới có lại khoảng 15 giờ chiều, giờ Việt Nam) — tạm chọn nguồn Groq trong Cài đặt.':'Gemini đang giới hạn theo phút — chờ khoảng 1 phút rồi thử lại.','rate_limited');
     if(r.status===400&&/API key/i.test(m)||r.status===401||r.status===403)throw err('Khoá Gemini không dùng được ('+(m||r.status)+'). Hãy chép lại khoá cho đủ; nếu vẫn lỗi, vào aistudio.google.com/apikey tạo khoá mới rồi dán lại.','api');
     if(r.status===404){try{localStorage.removeItem('vps-ai-gm')}catch(e){}}
     throw err('Lỗi Gemini: '+(m||r.status),'api')}
   let text='',trunc=false;
   await sse(r,ev=>{if(ev.error)throw err('Lỗi Gemini: '+ev.error.message,'api');const c=(ev.candidates||[])[0];if(!c)return;const t=((c.content||{}).parts||[]).map(p=>p.thought?'':(p.text||'')).join('');if(t){text+=t;opt.onText&&opt.onText({text,delta:t})}if(c.finishReason==='MAX_TOKENS')trunc=true;if(c.finishReason==='SAFETY'&&!text)throw err('Gemini từ chối trả lời nội dung này (bộ lọc an toàn).','api')},opt.signal);
-  return {text,truncated:trunc}};f.limits=async()=>({images:true});f.nguon=label;return f}
+  return {text,truncated:trunc,model}};f.limits=async()=>({images:true});f.nguon=label;return f}
 
 /* ---------- Groq (giao thức kiểu OpenAI) ---------- */
 const GQ='https://api.groq.com/openai/v1/';

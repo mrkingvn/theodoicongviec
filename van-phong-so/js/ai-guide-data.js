@@ -26,6 +26,7 @@ part('khoa','Lấy khoá AI miễn phí','Hướng dẫn từng bước lấy kh
   ['Dán vào Tân Chi Số','Mở Tân Chi Số → Cài đặt → Trợ lý AI → dán vào ô <b>Khoá Gemini</b> → Lưu → Thử kết nối.'],
   ['Xong','Không cần nhập thẻ thanh toán. Lần sau cần xem lại khoá, vào lại aistudio.google.com/apikey.']]],
  ['warn','Gói miễn phí của Gemini: Google được dùng nội dung gửi lên và câu trả lời để cải tiến sản phẩm, và nhân viên của Google có thể đọc. Vì vậy <b>tuyệt đối không gửi tài liệu mật, thông tin cá nhân của người dân</b> (họ tên kèm CCCD, địa chỉ, số điện thoại, hồ sơ đất đai, hộ nghèo…). Dùng công cụ “Che thông tin trước khi gửi AI” trước.'],
+ ['tip','Gói miễn phí của Gemini (tháng 12/2026): mẫu <b>Flash-Lite</b> khoảng 500 lượt/ngày — Tân Chi Số dùng mặc định; mẫu <b>Flash</b> viết tốt hơn nhưng chỉ khoảng 20 lượt/ngày (bật trong Cài đặt nếu muốn). Giới hạn tính theo <b>dự án (project)</b> trên AI Studio, không theo khoá; lượt ngày mới có lại khoảng 15 giờ chiều giờ Việt Nam. Con số do Google quy định, có thể thay đổi — xem trực tiếp ở aistudio.google.com, mục Rate limit.'],
  ['h','B. Khoá Groq (dự phòng khi Gemini hết lượt)'],
  ['steps',[
   ['Mở trang','Vào <b>console.groq.com/keys</b>.'],
