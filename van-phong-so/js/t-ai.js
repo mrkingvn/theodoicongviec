@@ -7,27 +7,32 @@ const NOMD='Trả lời bằng văn bản thuần tiếng Việt (trừ khi đư
 /* khung chung cho công cụ AI */
 function aiTool(r,o){r.innerHTML='';const box=el(`<div class="two"><div class="panel">${o.top||''}
   <label class="f">${o.inLabel||'Nội dung'}<textarea id="a-in" rows="${o.rows||10}" placeholder="${esc(o.ph||'')}"></textarea></label>
-  <div class="row"><label class="btn alt sm" for="a-f">Lấy chữ từ file…</label><input type="file" id="a-f" accept=".pdf,.docx,.txt,.md,.xlsx,.csv,.html,image/*" multiple hidden><button class="btn alt sm" id="a-mic" type="button" hidden>🎙 Đọc để ghi</button><span class="note" id="a-fn"></span></div>
+  <div id="a-att"></div>
+  <div class="row"><button class="btn alt sm" id="a-mic" type="button" hidden>🎙 Đọc để ghi</button><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="a-che" checked> Tự che thông tin cá nhân trước khi gửi AI</label></div>
   <div class="opts">${o.opts||''}</div>
   <div class="row"><button class="btn" id="a-go" type="button">${o.btn||'Gửi cho trợ lý'}</button><button class="btn alt" id="a-stop" type="button" hidden>Dừng</button></div><p class="note" id="a-st"></p></div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h3>Kết quả</h3><span class="row"><button class="btn alt sm" id="a-cp" type="button">Sao chép</button><button class="btn alt sm" id="a-dx" type="button">Lưu Word</button><button class="btn alt sm" id="a-tx" type="button">Lưu TXT</button>${o.more||''}</span></div><div class="out" id="a-out">${esc(o.empty||'Kết quả sẽ hiện ở đây. Luôn đọc lại trước khi sử dụng.')}</div><div class="outw"></div></div></div>`);r.append(box);
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3>Kết quả</h3><span class="row"><button class="btn alt sm" id="a-cp" type="button">Sao chép</button><button class="btn alt sm" id="a-dx" type="button" title="Văn bản thường, phông Times New Roman 14">Word thường</button><button class="btn alt sm" id="a-tx" type="button">Lưu TXT</button>${o.more||''}</span></div><div id="a-nd" class="row" style="margin:4px 0 8px"></div><div class="out" id="a-out">${esc(o.empty||'Kết quả sẽ hiện ở đây. Luôn đọc lại trước khi sử dụng.')}</div><div class="outw"></div></div></div>`);r.append(box);
   const q=s=>$(s,box);const res=TC.out($('.outw',box));res.tool=o.name;let imgs=[],ctrl=null,last='';
-  q('#a-f').onchange=async e=>{const fs=[...e.target.files];e.target.value='';q('#a-fn').textContent='Đang đọc…';try{let t='';for(const f of fs){if(/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name)){const c=await TC.imgCanvas({file:f,name:f.name},1800);imgs.push(await TC.canvasBlob(c,'image/jpeg',.85));continue}t+=(fs.length>1?`\n[${f.name}]\n`:'')+await TC.fileText({file:f,name:f.name})}
-    t=t.trim();if(t)q('#a-in').value=(q('#a-in').value?q('#a-in').value+'\n\n':'')+t.slice(0,120000);q('#a-fn').textContent=`Đã thêm ${fs.length} file${imgs.length?` (${imgs.length} ảnh sẽ gửi kèm)`:''}${t.length>120000?' — đã cắt bớt phần cuối':''}.`;if(!t&&!imgs.length)q('#a-fn').textContent='File không có lớp chữ — hãy dùng OCR trước.'}catch(err){q('#a-fn').textContent='Không đọc được file: '+err.message}};
+  const att=TC.aiAttach(q('#a-att'),{dropOn:q('#a-in')});let map=null;
   TC.cap('dictation').then(d=>{if(!d||!o.mic)return;const b=q('#a-mic');b.hidden=false;let on=false,base='';d.onPartial(({text})=>{q('#a-in').value=base+text});d.onFinal(({text})=>{base+=text+' ';q('#a-in').value=base});d.onState(({state})=>{on=state==='listening';b.textContent=on?'■ Dừng ghi':'🎙 Đọc để ghi'});
     b.onclick=()=>{if(on){d.stop().catch(()=>{});return}base=q('#a-in').value?q('#a-in').value+'\n':'';d.start().catch(e=>{q('#a-st').textContent=e&&e.code==='not_granted'?'Chưa cho phép dùng micro.':'Không bật được micro.'})}});
-  const run=async()=>{const t=q('#a-in').value.trim();if(!t&&!imgs.length){q('#a-st').textContent='Hãy nhập nội dung hoặc chọn file.';return}
+  const run=async()=>{let t=q('#a-in').value.trim();const at=att.text();imgs=att.imgs();if(!t&&!at&&!imgs.length){q('#a-st').textContent='Hãy nhập nội dung hoặc đính kèm file.';return}
+    if(!t)t='Xử lý tài liệu đính kèm theo yêu cầu đã chọn.';t+=at;map=null;
+    if(TC.aiScan){const sc=TC.aiScan(t);if(sc.sec.length&&!confirm('Nội dung có dấu hiệu tài liệu mật / hạn chế ('+sc.sec.join(', ')+'). Không nên gửi lên AI công cộng. Vẫn gửi?'))return;
+      if(q('#a-che').checked&&sc.map.length){t=sc.t;map=sc.map}}
     ctrl=new AbortController();q('#a-go').disabled=true;q('#a-stop').hidden=false;q('#a-st').textContent='Trợ lý đang viết…';q('#a-out').textContent='';res.clear();
     try{const p=o.prompt(t,q);const input=Array.isArray(p)?p:p;const r2=await TC.ai(input,{signal:ctrl.signal,cache:false,images:imgs.length?imgs:undefined,modelTier:o.tier||'default',onText:({text})=>{q('#a-out').textContent=text}});
-      last=r2.text;q('#a-out').textContent=last;q('#a-st').textContent=r2.truncated?'Kết quả bị cắt bớt — hãy chia nhỏ nội dung.':'Xong. Hãy đọc lại trước khi dùng.';TC.hist.add((o.name+': '+t.slice(0,50)).replace(/\s+/g,' ')+'…','Trợ lý AI');o.after&&o.after(last,res,q)}
+      last=map&&TC.aiRestore?TC.aiRestore(r2.text,map):r2.text;q('#a-out').textContent=last;q('#a-st').textContent=(r2.truncated?'Kết quả bị cắt bớt — hãy chia nhỏ nội dung.':'Xong. Hãy đọc lại trước khi dùng.')+(map?` Đã che ${map.length} thông tin cá nhân khi gửi và khôi phục lại trong kết quả.`:'');TC.hist.add((o.name+': '+t.slice(0,50)).replace(/\s+/g,' ')+'…','Trợ lý AI');o.after&&o.after(last,res,q)}
     catch(e){q('#a-st').textContent=TC.aiErr(e);if(e&&e.text){last=e.text;q('#a-out').textContent=last}}
     q('#a-go').disabled=false;q('#a-stop').hidden=true};
   q('#a-go').onclick=run;q('#a-stop').onclick=()=>ctrl&&ctrl.abort();
   q('#a-cp').onclick=()=>TC.copy(q('#a-out').textContent,q('#a-cp'));
   q('#a-dx').onclick=()=>TC.busy(q('#a-dx'),async()=>{const t=last||q('#a-out').textContent;res.clear();res.file(TC.clean(o.name)+'-'+TC.today()+'.docx',await TC.docx(TC.textBlocks(t,{justify:true,indent:0}).map(b=>({...b,size:14})),{fs:14}))},res);
   q('#a-tx').onclick=()=>TC.busy(q('#a-tx'),async()=>{res.clear();res.file(TC.clean(o.name)+'-'+TC.today()+'.txt',new Blob([last||q('#a-out').textContent],{type:'text/plain'}))},res);
+  TC.nd30Panel(q('#a-nd'),()=>last||q('#a-out').textContent,res,{loai:o.loai});
   o.init&&o.init(q,{run,res,box,get last(){return last}});
   if(TC.aiSeed){q('#a-in').value=TC.aiSeed;TC.aiSeed=null}
+  if(TC.aiSeedAtt){att.put(TC.aiSeedAtt);TC.aiSeedAtt=null}
   return{q,run}}
 TC.aiTool=aiTool;
 

@@ -141,10 +141,11 @@ add({id:'ailenh',name:'Thư viện câu lệnh AI',desc:'Câu lệnh mẫu Ngu�
   r.innerHTML=`<div class="two"><div><div class="panel"><h3>Hồ sơ bối cảnh</h3><p class="note">Ghép vào đầu câu lệnh để AI hiểu mình là ai, ở đâu. Sửa phần trong [ ] cho đúng mình — lưu trên máy này.</p><textarea id="l-ctx" rows="5"></textarea><div class="row"><button class="btn alt sm" type="button" id="l-csv">Lưu hồ sơ</button><button class="btn alt sm" type="button" id="l-crs">Mẫu mặc định</button></div></div>
     <div class="panel"><h3>Chọn câu lệnh</h3><div id="l-list"></div></div></div>
     <div><div class="panel" id="l-ed"><p class="note">Chọn một câu lệnh bên trái.</p></div><div class="panel"><h3>Câu lệnh hoàn chỉnh</h3><div class="ag-pre" id="l-out"></div>
+     <div id="l-att"></div>
      <div class="row" style="margin-top:8px"><button class="btn" type="button" id="l-ai">Gửi Trợ lý AI trong app</button><button class="btn alt" type="button" id="l-cp">Sao chép</button></div>
      <div class="row"><a class="btn alt sm" id="l-claude" target="_blank" rel="noopener">Mở Claude</a><a class="btn alt sm" id="l-gpt" target="_blank" rel="noopener">Mở ChatGPT</a><a class="btn alt sm" href="https://gemini.google.com/app" target="_blank" rel="noopener" id="l-gem">Mở Gemini (dán vào)</a><button class="btn alt sm" type="button" id="l-save">Lưu vào Câu lệnh của tôi</button></div>
      <p class="note" id="l-warn"></p><div class="outw"></div></div></div></div>`;
-  const res=TC.out($('.outw',r));res.tool='Thư viện câu lệnh';
+  const res=TC.out($('.outw',r));res.tool='Thư viện câu lệnh';const att=TC.aiAttach($('#l-att',r));
   $('#l-ctx',r).value=getCtx();
   $('#l-csv',r).onclick=()=>{try{localStorage.setItem(CTXK,$('#l-ctx',r).value)}catch(e){}build();res.clear();res.text('Đã lưu hồ sơ bối cảnh.')};
   $('#l-crs',r).onclick=()=>{$('#l-ctx',r).value=defCtx();build()};$('#l-ctx',r).oninput=()=>build();
@@ -164,7 +165,7 @@ add({id:'ailenh',name:'Thư viện câu lệnh AI',desc:'Câu lệnh mẫu Ngu�
   function build(){const t=text();$('#l-out',r).textContent=t||'—';$('#l-claude',r).href='https://claude.ai/new?q='+encodeURIComponent(t.slice(0,6000));$('#l-gpt',r).href='https://chatgpt.com/?q='+encodeURIComponent(t.slice(0,6000));
     const s=scan(t);const w=[];if(s.sec.length)w.push('⚠ Có dấu hiệu tài liệu mật ('+s.sec.join(', ')+') — không gửi lên AI công cộng.');if(s.map.length)w.push('⚠ Có '+s.map.length+' thông tin cá nhân (tên, số định danh, SĐT…) — dùng công cụ Che thông tin trước khi gửi.');if(/\[[^\]\n]+\]/.test(t.replace(/\[(NGUỒN|QUY TRÌNH|SẢN PHẨM)\]/g,'')))w.push('Còn chỗ trống [ ] chưa điền.');$('#l-warn',r).textContent=w.join(' ')}
   $('#l-cp',r).onclick=()=>TC.copy(text(),$('#l-cp',r));$('#l-gem',r).addEventListener('click',()=>TC.copy(text(),$('#l-gem',r)));
-  $('#l-ai',r).onclick=()=>{const t=text();if(!t)return;TC.aiSeed=t;TC.go('aichat')};
+  $('#l-ai',r).onclick=()=>{const t=text();if(!t)return;TC.aiSeed=t;if(att.files.length)TC.aiSeedAtt=att.files.slice();TC.go('aichat')};
   $('#l-save',r).onclick=()=>{const t=cur?cur.p:'';const name=prompt('Tên câu lệnh:',cur?cur.t+' (của tôi)':'');if(!name)return;const p=prompt('Nội dung câu lệnh (giữ [ ] ở chỗ cần điền mỗi lần dùng):',t);if(!p)return;my.push({id:'my'+Date.now(),t:name.slice(0,80),d:'Câu lệnh của tôi',p});try{localStorage.setItem(MK,JSON.stringify(my))}catch(e){}list();res.clear();res.text('Đã lưu vào Câu lệnh của tôi.')};
   if(TC.lenhChon){cur=all().find(p=>p.id===TC.lenhChon)||null;TC.lenhChon=null;list();if(cur)edit()}else{list();build()}
 }});
@@ -195,7 +196,7 @@ add({id:'aichean',name:'Che thông tin trước khi gửi AI',desc:'Tự tìm v�
 
 /* =================== 4. Soát bản nháp AI =================== */
 add({id:'aisoat',name:'Soát bản nháp AI',desc:'Kiểm 6 điểm trước khi trình ký: căn cứ pháp lý, số liệu, tên cơ quan 2 cấp, chỗ trống, ký hiệu thừa, thông tin cá nhân',icon:'check',hot:1,kw:'soat kiem tra ban nhap ai can cu phap ly the thuc',open(r){
-  r.innerHTML=`<div class="two"><div class="panel"><h3>Dán bản nháp AI viết</h3><textarea id="s-in" rows="14" placeholder="Dán nội dung AI soạn…"></textarea><div class="row"><button class="btn" type="button" id="s-go">Soát</button><button class="btn alt" type="button" id="s-cl">Làm sạch ký hiệu</button><button class="btn alt" type="button" id="s-vb">Đưa sang Soạn văn bản</button></div><div class="ag-pre" id="s-hl" style="margin-top:10px" hidden></div></div>
+  r.innerHTML=`<div class="two"><div class="panel"><h3>Dán bản nháp AI viết</h3><textarea id="s-in" rows="14" placeholder="Dán nội dung AI soạn, hoặc đính kèm file Word/PDF bên dưới…"></textarea><div id="s-att"></div><div class="row"><button class="btn" type="button" id="s-go">Soát</button><button class="btn alt" type="button" id="s-cl">Làm sạch ký hiệu</button><button class="btn alt" type="button" id="s-vb">Đưa sang Soạn văn bản</button></div><div class="ag-pre" id="s-hl" style="margin-top:10px" hidden></div></div>
    <div><div class="panel"><h3>Kết quả soát</h3><ul class="ag-hit" id="s-out"><li class="warn">Chưa soát.</li></ul></div>
     <div class="panel"><h3>Căn cứ cần tra lại</h3><div id="s-law"><p class="note">—</p></div></div>
     <div class="panel"><h3>Tự kiểm (đánh dấu khi xong)</h3>${['Từng số hiệu văn bản đã tra lại, còn hiệu lực','Mọi con số có nguồn; cộng tổng đã bấm máy lại','Tên cơ quan, chức danh đúng mô hình 2 cấp','Việc đề xuất đúng thẩm quyền cấp xã','Thể thức đúng Nghị định 30/2020/NĐ-CP','Giọng văn gọn, không hứa vượt khả năng của xã'].map(x=>`<label class="ck" style="display:block;padding:4px 0"><input type="checkbox"> ${x}</label>`).join('')}
@@ -210,6 +211,9 @@ add({id:'aisoat',name:'Soát bản nháp AI',desc:'Kiểm 6 điểm trước khi
     $('#s-law',r).innerHTML=laws.length?`<table class="ag-t">${laws.map(x=>`<tr><td>${esc(x)}</td><td><a href="https://www.google.com/search?q=${encodeURIComponent(x+' hiệu lực')}" target="_blank" rel="noopener">Tra</a></td></tr>`).join('')}</table><p class="note">AI hay bịa số hiệu, ngày ban hành: tra từng dòng trên Cơ sở dữ liệu quốc gia về văn bản pháp luật hoặc văn bản gốc.</p>`:'<p class="note">Không thấy trích dẫn văn bản.</p>';
     $('#s-hl',r).hidden=false;$('#s-hl',r).innerHTML=hl};
   $('#s-go',r).onclick=run;
+  TC.aiAttach($('#s-att',r),{dropOn:$('#s-in',r),onChange:fs=>{const t=fs.filter(f=>f.text).map(f=>f.text).join('\n\n');if(t){$('#s-in',r).value=t;run()}}});
+  const nd=el('<div class="row" style="margin-top:8px"></div>'),ow=el('<div class="outw"></div>');$('#s-hl',r).before(nd);nd.after(ow);const sr=TC.out(ow);sr.tool='Soát bản nháp AI';
+  TC.nd30Panel(nd,()=>clean($('#s-in',r).value),sr);
   $('#s-cl',r).onclick=()=>{$('#s-in',r).value=clean($('#s-in',r).value);run()};
   $('#s-vb',r).onclick=()=>{const p=TC.P();TC.prefill={profile:p.id,noidung:clean($('#s-in',r).value)};TC.go('vbhc')};
   $('#s-khai',r).onclick=()=>TC.copy('Liệt kê mọi số liệu, văn bản pháp luật bạn đã dùng trong bản nháp trên; ghi rõ cái nào lấy từ tài liệu tôi gửi, cái nào bạn tự thêm.',$('#s-khai',r));
