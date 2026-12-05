@@ -25,7 +25,7 @@ const tsStr = v=>{try{const d=v&&v.toDate?v.toDate():v?new Date(v):null;return d
 const lc = s=>String(s||'').toLowerCase();
 const isAdmin = ()=>!!(TCX.user && TCX.user.email && (TCX.cfg.quanTri||[]).map(lc).includes(lc(TCX.user.email)));
 TCX.isAdmin = isAdmin;
-const googleOk = ()=>!!(TCX.user && TCX.ho && TCX.ho.trangThai==='duyet');
+const googleOk = ()=>!!(TCX.user && TCX.ho && TCX.ho.trangThai==='duyet' && TCX.ho.phamVi!=='vps');
 const isLeader = ()=>{const u=getCurrentUser();return !!(u&&(FULL_ACCESS_TITLES.includes(u.chucVu)||u.dept==='ubnd'))};
 const isUnitLeader = ()=>{const u=getCurrentUser();return !!(u&&u.chucVu&&u.chucVu!=='Chuyên viên')};
 
@@ -141,13 +141,14 @@ TCX.onLoadError=function(e){
   const u=TCX.user;let body;
   if(!u) body=`<p>Hệ thống đã bật <b>bắt buộc đăng nhập</b> để bảo vệ dữ liệu. Vui lòng đăng nhập bằng tài khoản Google đã được quản trị duyệt (lần đầu: đăng nhập rồi gửi yêu cầu).</p><button class="tcx-g" id="tcx-gin">${GICON} Đăng nhập bằng Google</button>`;
   else if(!TCX.ho) body=`<p>Tài khoản <b>${esc(u.email)}</b> chưa đăng ký sử dụng.</p>${regForm(false)}`;
+  else if(TCX.ho.trangThai==='duyet'&&TCX.ho.phamVi==='vps') body=`<p>Tài khoản <b>${esc(u.email)}</b> được duyệt là <b>thành viên Tân Chi Số</b> (khối Đảng, HĐND, Mặt trận, đoàn thể), chưa được cấp quyền xem dữ liệu app Theo dõi công việc. Nếu cần, đề nghị quản trị chuyển phạm vi sang “Tân Chi Số + Theo dõi công việc”.</p><a class="btn" href="https://tanchiso.github.io/">Mở Tân Chi Số</a> <button class="btn" id="tcx-gout">Dùng tài khoản khác</button>`;
   else if(TCX.ho.trangThai==='cho') body=`<p>Tài khoản <b>${esc(u.email)}</b> đã gửi yêu cầu, <b>đang chờ quản trị duyệt</b>. Trang sẽ tự mở khi được duyệt.</p><button class="btn" id="tcx-gout">Dùng tài khoản khác</button>`;
   else body=`<p>Tài khoản <b>${esc(u.email)}</b> chưa xem được dữ liệu. Thử tải lại trang.</p><button class="btn" id="tcx-gout">Dùng tài khoản khác</button> <button class="btn" onclick="location.reload()">Tải lại</button>`;
   document.getElementById('app').innerHTML=`<div class="tcx-card" style="max-width:520px;margin:60px auto;text-align:center"><img src="logo-tanchi.svg" width="72" height="72" alt="Logo xã Tân Chi" style="display:block;margin:0 auto 10px"><h2 style="margin-bottom:8px">Theo dõi &amp; đôn đốc công việc</h2>${body}</div>`;
   bindReg();
   const gi=document.getElementById('tcx-gin');if(gi)gi.onclick=signIn;
   const go=document.getElementById('tcx-gout');if(go)go.onclick=()=>signOut();
-  if(u&&TCX.ho&&TCX.ho.trangThai==='duyet'&&!TCX._rl){TCX._rl=1;setTimeout(()=>location.reload(),800)}
+  if(u&&TCX.ho&&TCX.ho.trangThai==='duyet'&&TCX.ho.phamVi!=='vps'&&!TCX._rl){TCX._rl=1;setTimeout(()=>location.reload(),800)}
   return true;
 };
 
@@ -436,20 +437,20 @@ function kyAOA(r){
 /* ---------------- QUẢN TRỊ ---------------- */
 function renderQuanTri(){
   const cfg=TCX.cfg;const users=TCX.users;
-  const ok_=users.filter(x=>x.trangThai==='duyet');const linked=new Set(ok_.map(x=>x.staffId).filter(Boolean));
+  const ok_=users.filter(x=>x.trangThai==='duyet');const vpsN=ok_.filter(x=>x.phamVi==='vps').length;const linked=new Set(ok_.map(x=>x.staffId).filter(Boolean));
   const notReg=state.staff.filter(s=>!linked.has(s.id));
   const qt=(cfg.quanTri||[]).map(lc);
   return `<div class="section-title" style="margin-top:0"><h2>🛡️ Quản trị tài khoản &amp; bảo mật</h2></div>
   <div class="tcx-card" style="border-color:${cfg.batBuoc?'var(--green)':'var(--gold)'}"><h3>Chế độ đăng nhập: ${cfg.batBuoc?'<span class="tcx-pill vb">BẮT BUỘC đăng nhập Google</span>':'<span class="tcx-pill lh">CHUYỂN TIẾP — vẫn cho mã PIN cũ</span>'}</h3>
    <p style="font-size:13px">${cfg.batBuoc?'Chỉ tài khoản Google đã duyệt mới xem và sửa được dữ liệu. Người ngoài có địa chỉ trang cũng không đọc được.':'Ai có địa chỉ trang vẫn xem được dữ liệu như trước. Hãy để mọi cán bộ đăng ký Google; khi đủ thì bật chế độ bắt buộc.'}</p>
-   <p class="tcx-meta">Đã duyệt ${ok_.length} tài khoản, gắn được ${linked.size}/${state.staff.length} cán bộ.${notReg.length?' Chưa đăng ký: '+notReg.slice(0,15).map(s=>esc(s.name)).join(', ')+(notReg.length>15?'…':''):''}</p>
+   <p class="tcx-meta">Đã duyệt ${ok_.length} tài khoản (${vpsN} thành viên chỉ dùng Tân Chi Số), gắn được ${linked.size}/${state.staff.length} cán bộ.${notReg.length?' Chưa đăng ký: '+notReg.slice(0,15).map(s=>esc(s.name)).join(', ')+(notReg.length>15?'…':''):''}</p>
    <div class="tcx-row"><button class="btn ${cfg.batBuoc?'':'gold'}" data-action="tcx-mode">${cfg.batBuoc?'Tạm trở về chế độ chuyển tiếp':'🔒 Bật bắt buộc đăng nhập Google'}</button>
    <span class="tcx-meta">Tự khoá màn hình sau <input type="number" id="q-phut" min="5" max="480" value="${cfg.phutKhoa||PHUT_KHOA_MAC_DINH}" style="width:64px"> phút không thao tác</span> <button class="btn small" data-action="tcx-savephut">Lưu</button></div></div>
   <div class="tcx-card"><h3>Yêu cầu chờ duyệt (${TCX.pending.length})</h3>
    ${TCX.pending.map(x=>`<div class="tcx-row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span><b>${esc(x.hoTen)}</b> · ${esc(x.email)}<br><span class="tcx-meta">${esc(x.ghiChu)} · ${esc(tsStr(x.taoLuc))}${x.deXuatStaffId?' · tự chọn: '+esc((state.staff.find(s=>s.id===x.deXuatStaffId)||{}).name||''):''}</span></span>
     <span class="tcx-row"><button class="btn small gold" data-action="tcx-approve" data-uid="${x.uid}">Duyệt</button><button class="btn small danger-outline" data-action="tcx-lock" data-uid="${x.uid}">Từ chối</button></span></div>`).join('')||'<p class="tcx-meta">Không có yêu cầu mới.</p>'}</div>
   <div class="tcx-card"><h3>Tài khoản đã duyệt (${ok_.length})</h3><div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Email</th><th>Cán bộ</th><th>Lần cuối</th><th>Thiết bị</th><th></th></tr></thead><tbody>
-   ${ok_.map(x=>{const s=state.staff.find(y=>y.id===x.staffId);const isA=qt.includes(lc(x.email));return `<tr><td>${esc(x.email)} ${isA?'<span class="tcx-pill tb">Quản trị</span>':''}</td><td>${s?esc(s.name)+'<br><span class="tcx-meta">'+esc(s.chucVu)+' · '+esc(unitShort(s.dept))+'</span>':'<span class="tcx-pill kc">Chưa gắn</span>'}</td><td class="tcx-meta">${esc(tsStr(x.lanCuoi))}</td>
+   ${ok_.map(x=>{const s=state.staff.find(y=>y.id===x.staffId);const isA=qt.includes(lc(x.email));return `<tr><td>${esc(x.email)} ${isA?'<span class="tcx-pill tb">Quản trị</span>':''}</td><td>${x.phamVi==='vps'?'<span class="tcx-pill tb">Thành viên Tân Chi Số</span><br><span class="tcx-meta">'+esc(x.hoTen||'')+(x.chucVu?' · '+esc(x.chucVu):'')+' — không xem dữ liệu app này. Bấm “Sửa” để gắn cán bộ UBND.</span>':s?esc(s.name)+'<br><span class="tcx-meta">'+esc(s.chucVu)+' · '+esc(unitShort(s.dept))+'</span>':'<span class="tcx-pill kc">Chưa gắn</span>'}</td><td class="tcx-meta">${esc(tsStr(x.lanCuoi))}</td>
    <td class="tcx-meta">${Object.entries(x.may||{}).map(([id,m])=>`${esc(m.ten)} <a href="#" data-action="tcx-revoke" data-uid="${x.uid}" data-dev="${esc(id)}">thu hồi</a>`).join('<br>')}</td>
    <td style="white-space:nowrap"><button class="btn small" data-action="tcx-approve" data-uid="${x.uid}">Sửa</button> ${lc(x.email)!==lc(TCX.user.email)?`<button class="btn small" data-action="tcx-admin" data-uid="${x.uid}">${isA?'Bỏ quản trị':'Cho làm quản trị'}</button> <button class="btn small danger-outline" data-action="tcx-lock" data-uid="${x.uid}">Khoá</button>`:''}</td></tr>`}).join('')}
    </tbody></table></div>
@@ -569,7 +570,7 @@ document.addEventListener('click',async e=>{
     const sid=document.getElementById('ap-staff').value;if(!sid){alert('Chọn cán bộ để gắn.');return}
     const dup=TCX.users.find(y=>y.uid!==el.dataset.uid&&y.trangThai==='duyet'&&y.staffId===sid);
     if(dup&&!confirm('Cán bộ này đã gắn với '+dup.email+'. Vẫn gắn thêm tài khoản này?'))return;
-    await db.doc('nguoi-dung/'+el.dataset.uid).update({trangThai:'duyet',staffId:sid,duyetBoi:TCX.user.email,duyetLuc:FV.serverTimestamp()});
+    await db.doc('nguoi-dung/'+el.dataset.uid).update({trangThai:'duyet',phamVi:'all',staffId:sid,duyetBoi:TCX.user.email,duyetLuc:FV.serverTimestamp()});
     const s=state.staff.find(y=>y.id===sid);logActivity('Duyệt tài khoản Google',s?s.name:'');persist();
     modalMode=null;render();return}
   if(a==='tcx-lock'){if(!confirm('Khoá / từ chối tài khoản này? Người dùng sẽ bị đăng xuất.'))return;await db.doc('nguoi-dung/'+el.dataset.uid).update({trangThai:'khoa'});return}
