@@ -338,6 +338,85 @@ select.status-select{
 .ql-arrow{flex:none; opacity:.45; font-size:13px;}
 .quicklink-item:hover .ql-arrow{opacity:1;}
 
+.btn-tanchiso{
+  display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:13px; font-weight:700;
+  border-radius:8px; border:1px solid rgba(255,255,255,.18); padding:8px 13px; cursor:pointer; text-decoration:none;
+  background:linear-gradient(120deg, var(--gold), #C9A54A); color:#2A1E05;
+  box-shadow:0 2px 10px rgba(169,130,47,.4); transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn-tanchiso:hover{transform:translateY(-1px); box-shadow:0 5px 16px rgba(169,130,47,.55);}
+
+/* hero banner */
+.hero-banner{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  background:linear-gradient(120deg, #fff, var(--gold-soft) 120%);
+  border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.hero-banner .hero-text .hero-greet{font-size:16px; font-weight:700; color:var(--ink);}
+.hero-banner .hero-text .hero-date{font-size:12.5px; color:var(--ink-soft); margin-top:2px; text-transform:capitalize;}
+.hero-emoji{font-size:34px; flex:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.12));}
+
+.kpi-icon{
+  width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:17px; margin-bottom:8px;
+}
+.kpi .kpi-icon.i-total{background:var(--blue-soft);}
+.kpi .kpi-icon.i-done{background:var(--green-soft);}
+.kpi .kpi-icon.i-doing{background:var(--amber-soft);}
+.kpi .kpi-icon.i-overdue{background:var(--danger-soft);}
+
+#content{animation:fadein .18s ease-out;}
+@keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---------------- LỊCH CÔNG TÁC ---------------- */
+.sch-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+.sch-note-card{
+  background:var(--gold-soft); border:1px solid var(--gold); border-radius:10px; padding:12px 14px;
+  font-size:12.5px; color:#5B4714; margin-bottom:16px; line-height:1.6;
+}
+.sch-week-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:10px;}
+@media(max-width:1100px){.sch-week-grid{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:760px){.sch-week-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.sch-week-grid{grid-template-columns:1fr;}}
+.sch-day-col{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column;}
+.sch-day-col.is-today{border-color:var(--red); box-shadow:0 0 0 2px var(--red-soft), var(--shadow);}
+.sch-day-head{
+  padding:10px 12px; background:linear-gradient(120deg,#1B2740,#3A1E28); color:#fff; text-align:center;
+}
+.sch-day-head .d-thu{font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.4px;}
+.sch-day-head .d-ngay{font-size:18px; font-weight:800; margin-top:1px;}
+.sch-day-body{padding:10px; display:flex; flex-direction:column; gap:8px; flex:1; min-height:70px;}
+.sch-event{
+  border-radius:9px; padding:9px 10px; font-size:12px; line-height:1.5; position:relative;
+  border-left:4px solid var(--ink-faint); background:var(--surface-2); transition:transform .12s ease, box-shadow .12s ease;
+}
+.sch-event:hover{transform:translateY(-1px); box-shadow:0 4px 10px rgba(20,27,44,.12);}
+.sch-event.buoi-sang{border-left-color:var(--amber); background:var(--amber-soft);}
+.sch-event.buoi-chieu{border-left-color:var(--blue); background:var(--blue-soft);}
+.sch-event.buoi-tot, .sch-event.buoi-chieu-toi{border-left-color:#8B5FBF; background:#EFE7F8;}
+.sch-ev-time{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:12px; color:var(--ink);}
+.sch-ev-title{font-weight:700; margin:3px 0 2px; color:var(--ink); overflow-wrap:break-word;}
+.sch-ev-loc{color:var(--ink-soft); font-size:11px; overflow-wrap:break-word;}
+.sch-ev-meta{color:var(--ink-faint); font-size:10.8px; margin-top:4px; overflow-wrap:break-word;}
+.sch-ev-actions{display:flex; gap:5px; margin-top:6px; justify-content:flex-end;}
+.sch-ev-actions button{
+  background:rgba(255,255,255,.65); border:1px solid var(--line-strong); border-radius:6px; font-size:11px;
+  padding:3px 6px; cursor:pointer;
+}
+.sch-ev-actions button:hover{background:#fff; border-color:var(--red);}
+.sch-day-empty{color:var(--ink-faint); font-size:11.5px; text-align:center; padding:14px 4px;}
+.sch-add-btn{
+  margin:0 10px 10px; border:1px dashed var(--line-strong); border-radius:8px; background:transparent;
+  color:var(--gold); font-size:11.5px; font-weight:700; padding:6px; cursor:pointer;
+}
+.sch-add-btn:hover{background:var(--gold-soft);}
+.remind-text-box{
+  white-space:pre-wrap; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:12px;
+  font-size:12.5px; line-height:1.6; max-height:220px; overflow-y:auto;
+}
+.remind-channels{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;}
+
 @media print{
   .topbar, .tabs, .toolbar, .col-actions, .no-print{display:none !important;}
   body{background:#fff;}
@@ -735,6 +814,71 @@ function buildSepTasks(){
 }
 
 /* ============================================================
+   LỊCH CÔNG TÁC TUẦN CỦA LÃNH ĐẠO UBND XÃ
+   Dữ liệu khởi tạo trích từ Thông báo lịch công tác tuần
+   07/12 - 13/12/2026 của UBND xã Tân Chi. Sau đó Lãnh đạo UBND xã
+   và Lãnh đạo Văn phòng có thể tạo tuần mới, thêm/sửa/xoá trực
+   tiếp trên phần mềm cho các tuần tiếp theo.
+   ============================================================ */
+function schEv(buoi, gio, diaDiem, noiDung, laDao, laiXe, thanhPhan){
+  return {id:newId('lc'), buoi, gio, diaDiem, noiDung, laDao:laDao||'', laiXe:laiXe||'', thanhPhan:thanhPhan||''};
+}
+function buildScheduleSeedWeek1(){
+  return {
+    id: 'w-2026-12-07',
+    tieuDe: 'Tuần (từ 07/12 đến 13/12/2026)',
+    ghiChu: 'Lãnh đạo Văn phòng HĐND và UBND xã và Thủ trưởng các cơ quan, đơn vị, trung tâm theo nhiệm vụ được phân công, chủ động chuẩn bị nội dung, tài liệu và các điều kiện khác để Lãnh đạo UBND xã dự họp, làm việc. Lái xe chủ động liên hệ trước với lãnh đạo UBND xã để đưa, đón đảm bảo thời gian quy định.',
+    days: [
+      {thu:'Thứ Hai', ngay:'07/12', events:[
+        schEv('Sáng','08h00','Hội trường UBND P. Mão Điền','Dự kỳ họp thứ 8 (chuyên đề) HĐND P. Mão Điền, bầu chức danh CT UBND phường và chúc mừng đ/c Tân Chủ tịch UBND phường','CT UBND','','Đoàn lãnh đạo xã và các phòng, ban, cơ quan tập trung 8h00 xuất phát'),
+        schEv('Chiều','14h00','Phòng họp tầng 2, trụ sở xã','Giao ban TTĐU xã','CT UBND','','Phòng Kinh tế chuẩn bị nội dung trình')
+      ]},
+      {thu:'Thứ Ba', ngay:'08/12', events:[
+        schEv('Sáng','08h00','Phòng họp tầng 2, trụ sở xã','Họp BTV Đảng uỷ tháng 12: Xem xét các tờ trình, báo cáo theo thẩm quyền','CT UBND, 2 PCT UBND','','Lãnh đạo UBMTTQ TP và đại diện các cơ quan giúp việc của Thành uỷ, UBND TP'),
+        schEv('Chiều','13h30','Phòng họp tầng 2, trụ sở xã','Hội nghị trực tuyến tổng kết công tác QPĐP, công tác GDQP&AN năm 2026 trên địa bàn Thành phố','CT UBND, Đ/c Vương-PCT','',"Bí thư ĐU, CT UBND xã, Trưởng CA, CHT' BCHQS xã, Trưởng các phòng, ban, ngành, đoàn thể xã"),
+        schEv('Chiều','14h00','Phòng họp tầng 2, trụ sở xã','Họp UBND xã tháng 12/2026','CT UBND, Đ/c Vương-PCT','','Mời TT ĐU, HĐND, MTTQ xã; CA xã, Ban CHQS xã, các phòng, trung tâm, trường học, y tế, trưởng thôn'),
+        schEv('Chiều','14h00','Hội trường tầng 2, UBND Phường Phù Lãng','HN tổng kết công tác thi đua cụm số 4 (Tân Chi, Yên Trung, Văn Môn, Đại Đồng, Phật Tích, Tam Giang, Chi Lăng, Tam Đa, Liên Bão, Tiên Du, Phù Lãng)','Đ/c Cơ-PCT','','Đ/c Tụ - Trưởng phòng VHXH'),
+        schEv('Chiều','15h00','Hội trường tầng 3, BHXH cơ sở Tiên Du','Triển khai "Tháng cao điểm vận động nhân dân tham gia BHYT năm 2027"','','','LĐ và cán bộ phòng VHXH xã')
+      ]},
+      {thu:'Thứ Tư', ngay:'09/12', events:[
+        schEv('Sáng','08h00','Quảng trường 03/2, phường Bắc Giang','Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026','CT UBND','Ô. Hoà','Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã'),
+        schEv('Chiều','14h00','Quảng trường 03/2, phường Bắc Giang','Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026','CT UBND','Ô. Hoà','Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã')
+      ]},
+      {thu:'Thứ Năm', ngay:'10/12', events:[
+        schEv('Sáng','08h00','Quảng trường 03/2, phường Bắc Giang','Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026','CT UBND','Ô. Hoà','Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã'),
+        schEv('Sáng','08h00','Phòng họp tầng 2, trụ sở xã','Họp giao ban lãnh đạo UBND xã','CT và các PCT UBND','','Trưởng phòng Kinh tế, phòng VHXH, GĐ TT CƯDVSNC chuẩn bị nội dung báo cáo'),
+        schEv('Chiều, tối','14h00','Quảng trường 03/2, phường Bắc Giang','Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026','CT UBND','Ô. Hoà','Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã'),
+        schEv('Chiều, tối','19h30','Các thôn','Kiểm tra, động viên các Tổ công tác triển khai bình dân học vụ số tại các thôn','CT UBND, Đ/c Cơ-PCT','','Chỉ huy Công an xã, LĐ Phòng VHXH, Trung tâm CƯDVSNC (Phòng VHXH chuẩn bị nội dung)')
+      ]},
+      {thu:'Thứ Sáu', ngay:'11/12', events:[]},
+      {thu:'Thứ Bảy', ngay:'12/12', events:[
+        schEv('Sáng','05h00','Xã Đại Sơn','Công tác tại xã Đại Sơn','CT và các PCT UBND','','VP phối hợp MTTQ chuẩn bị các nội dung liên quan'),
+        schEv('Sáng','10h15','UBND phường Tiên Du','Ký pháp lý nhân bản hồ sơ bản đồ địa giới hành chính cấp xã','Đ/c Vương-PCT','','PCT UBND xã; LĐ PKT, P VHXH xã')
+      ]},
+      {thu:'Chủ Nhật', ngay:'13/12', events:[
+        schEv('Sáng','08h00','Phòng họp tầng 2, trụ sở xã','Họp lãnh đạo, rà soát dự kiến phân bổ dự toán ngân sách năm 2027 các cơ quan, đơn vị','CT UBND, 2 PCT UBND','','Thủ trưởng các cơ quan; CB PKT phụ trách phân bổ dự toán'),
+        schEv('Chiều','14h00','Phòng họp tầng 2, trụ sở xã','Họp lãnh đạo UBND xã làm việc với Phòng Kinh tế','CT UBND, 2 PCT UBND','','Trưởng phòng và các bộ phận liên quan')
+      ]}
+    ]
+  };
+}
+const BUOI_ORDER = {'Sáng':0,'Chiều':1,'Chiều, tối':2,'Tối':3};
+function sortEventsOfDay(day){
+  return day.events.slice().sort((a,b)=>{
+    const bo = (BUOI_ORDER[a.buoi]??9) - (BUOI_ORDER[b.buoi]??9);
+    if(bo!==0) return bo;
+    return (a.gio||'').localeCompare(b.gio||'');
+  });
+}
+/* Lãnh đạo UBND xã (Chủ tịch/Phó Chủ tịch) và Lãnh đạo Văn phòng (Chánh/Phó Chánh VP)
+   mới được tạo/sửa/xoá lịch công tác tuần — đúng FULL_ACCESS_TITLES đã dùng cho
+   việc tạo kỳ tháng mới. */
+function canManageSchedule(){
+  const u = getCurrentUser();
+  return !!(u && FULL_ACCESS_TITLES.includes(u.chucVu));
+}
+
+/* ============================================================
    STATE & PERSISTENCE (Firebase Firestore — dùng chung, realtime)
    ============================================================ */
 let state = null;
@@ -748,6 +892,8 @@ let importedRows = []; // các dòng công việc đã đọc được từ file
 let modalMinhChung = []; // {name, url, size, uploadedAt} — file kết quả đang gắn cho công việc trong hộp thoại
 let isApplyingRemote = false;   // tránh vòng lặp khi tự mình vừa ghi xong
 let firestoreReady = false;
+let editingScheduleId = null; // id lịch công tác đang sửa
+let remindEventId = null;     // id lịch công tác đang xem/gửi nhắc
 
 function newId(prefix){ return prefix+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
@@ -757,21 +903,41 @@ function defaultState(){
     staff: [],
     months: [SEED_MONTH, SEP_MONTH],
     currentMonth: SEP_MONTH,
-    activityLog: []
+    activityLog: [],
+    schedule: [buildScheduleSeedWeek1()],
+    currentWeekId: 'w-2026-12-07'
   };
+}
+
+/* Bổ sung tính năng Lịch công tác vào 1 CSDL thật đã tồn tại từ trước (chưa có
+   trường schedule) — chỉ chạy đúng 1 lần, không ghi đè nếu đã có dữ liệu lịch. */
+function ensureScheduleMigrated(){
+  if(!state) return false;
+  if(Array.isArray(state.schedule) && state.schedule.length) return false;
+  state.schedule = [buildScheduleSeedWeek1()];
+  state.currentWeekId = 'w-2026-12-07';
+  logActivity('Bổ sung tính năng', 'Khởi tạo Lịch công tác tuần của Lãnh đạo UBND xã');
+  return true;
 }
 
 /* Bổ sung dữ liệu nhiệm vụ tháng 9/2026 vào 1 CSDL đã có sẵn từ trước
    (trường hợp app đang chạy thật, đã có dữ liệu tháng 8 trên Firestore).
-   Chỉ chạy đúng 1 lần: nếu tháng 9 đã có trong danh sách tháng rồi thì bỏ qua,
-   tránh nhân đôi dữ liệu mỗi lần có người mở trang. */
+   Dùng cờ đánh dấu riêng (state.sepImportV1) thay vì chỉ dựa vào việc tháng 9
+   đã có trong danh sách tháng hay chưa — vì tháng 9 có thể đã được tạo từ
+   trước (ví dụ do bấm "Tạo kỳ tháng mới" sao chép từ tháng 8) nhưng chưa có
+   đúng danh sách công việc chính thức. Khi đó sẽ THAY THẾ toàn bộ công việc
+   tháng 9 hiện có bằng danh sách chính thức, chỉ chạy đúng 1 lần. */
 function ensureSepMonthMigrated(){
   if(!state || !Array.isArray(state.months)) return false;
-  if(state.months.includes(SEP_MONTH)) return false;
-  state.months.push(SEP_MONTH);
-  state.months.sort();
+  if(state.sepImportV1) return false;
+  const soLuongCu = (state.tasks||[]).filter(t=>t.month===SEP_MONTH).length;
+  /* An toàn dữ liệu: tháng 9 đã có công việc (cán bộ đã cập nhật tiến độ) thì GIỮ NGUYÊN,
+     chỉ đánh dấu đã xử lý — không xoá, không thay thế. */
+  if(soLuongCu){ state.sepImportV1 = true; return true; }
   state.tasks = (state.tasks||[]).concat(buildSepTasks());
-  logActivity('Bổ sung dữ liệu', 'Tự động thêm nhiệm vụ tháng 9/2026 theo Công văn Chỉ tiêu nhiệm vụ T9');
+  if(!state.months.includes(SEP_MONTH)){ state.months.push(SEP_MONTH); state.months.sort(); }
+  state.sepImportV1 = true;
+  logActivity('Cập nhật dữ liệu tháng 9', `Bổ sung ${RAW_TASKS_SEP.length} công việc tháng 9 theo Công văn Chỉ tiêu nhiệm vụ T9`);
   return true;
 }
 
@@ -1124,6 +1290,7 @@ function renderTopbar(){
       </div>
     </div>
     <div class="topbar-controls">
+      <a class="btn-tanchiso" href="https://tanchiso.github.io" target="_blank" rel="noopener noreferrer" title="Mở Văn phòng số Tân Chi Số">🏢 Tân Chi Số ↗</a>
       ${identityHtml}
       <select data-action="set-month">${monthsOptions}</select>
       ${canManageMonths ? `<button data-action="open-newmonth">🗓️ + Kỳ tháng mới</button>` : ''}
@@ -1132,12 +1299,14 @@ function renderTopbar(){
   </header>`;
 }
 
+const DEPT_ICONS = {vp:'🗂️', hcc:'🪪', vhxh:'🎭', kt:'🌾', cudvsnc:'🧰'};
 function renderTabs(){
   const tabs = [
-    {id:'overview', label:'Tổng quan'},
-    ...DEPARTMENTS.map(d=>({id:d.id, label:d.short})),
-    {id:'staff', label:'Cán bộ'},
-    {id:'report', label:'Báo cáo'}
+    {id:'overview', label:'📊 Tổng quan'},
+    {id:'lich', label:'📅 Lịch công tác'},
+    ...DEPARTMENTS.map(d=>({id:d.id, label:(DEPT_ICONS[d.id]||'🏢')+' '+d.short})),
+    {id:'staff', label:'👥 Cán bộ'},
+    {id:'report', label:'📈 Báo cáo'}
   ];
   if(isUBNDLeadership()) tabs.push({id:'log', label:'📋 Nhật ký'});
   if(isSuperAuditor()) tabs.push({id:'access', label:'🔎 Lịch sử truy cập'});
@@ -1146,12 +1315,191 @@ function renderTabs(){
 
 function renderTabContent(){
   if(uiTab==='overview') return renderOverview();
+  if(uiTab==='lich') return renderLich();
   if(uiTab==='staff') return renderStaff();
   if(uiTab==='report') return renderReport();
   if(uiTab==='log') return isUBNDLeadership() ? renderActivityLog() : renderOverview();
   if(uiTab==='access') return isSuperAuditor() ? renderAccessHistory() : renderOverview();
   if(DEPARTMENTS.some(d=>d.id===uiTab)) return renderDeptTab(uiTab);
   return '';
+}
+
+/* ---------------- LỊCH CÔNG TÁC TUẦN ---------------- */
+function currentWeek(){
+  const weeks = state.schedule || [];
+  return weeks.find(w=>w.id===state.currentWeekId) || weeks[weeks.length-1];
+}
+function buoiClass(buoi){
+  if(/sáng/i.test(buoi)) return 'buoi-sang';
+  if(/tối/i.test(buoi) && /chiều/i.test(buoi)) return 'buoi-chieu-toi';
+  if(/chiều/i.test(buoi)) return 'buoi-chieu';
+  if(/tối/i.test(buoi)) return 'buoi-tot';
+  return 'buoi-sang';
+}
+function parseDayDate(ngay){
+  // ngay dạng "07/12" — gán năm hiện tại (hoặc năm sau nếu đã qua xa) để so sánh "hôm nay"
+  const [d,m] = (ngay||'').split('/').map(Number);
+  if(!d||!m) return null;
+  const now = new Date();
+  return new Date(now.getFullYear(), m-1, d);
+}
+function isSameDate(a,b){ return a && b && a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function renderLich(){
+  const weeks = state.schedule || [];
+  const week = currentWeek();
+  const canManage = canManageSchedule();
+  if(!week){
+    return `<div class="section-title" style="margin-top:0;"><h2>📅 Lịch công tác</h2></div>
+    <div class="card"><div class="empty-state"><div class="big">Chưa có lịch công tác</div>${canManage? 'Bấm "+ Tạo tuần mới" để bắt đầu.' : 'Vui lòng đợi Lãnh đạo UBND xã / Văn phòng cập nhật.'}</div></div>
+    ${canManage? `<div style="margin-top:12px;"><button class="btn gold" data-action="open-new-week">🗓️ + Tạo tuần mới</button></div>`:''}`;
+  }
+  const weekOptions = weeks.map(w=>`<option value="${w.id}" ${w.id===week.id?'selected':''}>${escapeHtml(w.tieuDe)}</option>`).join('');
+  const today = new Date();
+  const dayCols = week.days.map(day=>{
+    const dDate = parseDayDate(day.ngay);
+    const isToday = isSameDate(dDate, today);
+    const evs = sortEventsOfDay(day);
+    const evHtml = evs.length ? evs.map(ev=>`
+      <div class="sch-event ${buoiClass(ev.buoi)}">
+        <div class="sch-ev-time">🕐 ${escapeHtml(ev.gio||'')} · ${escapeHtml(ev.buoi||'')}</div>
+        <div class="sch-ev-title">${escapeHtml(ev.noiDung)}</div>
+        ${ev.diaDiem? `<div class="sch-ev-loc">📍 ${escapeHtml(ev.diaDiem)}</div>`:''}
+        ${ev.laDao? `<div class="sch-ev-meta">👤 ${escapeHtml(ev.laDao)}</div>`:''}
+        ${ev.laiXe? `<div class="sch-ev-meta">🚗 ${escapeHtml(ev.laiXe)}</div>`:''}
+        ${ev.thanhPhan? `<div class="sch-ev-meta">👥 ${escapeHtml(ev.thanhPhan)}</div>`:''}
+        <div class="sch-ev-actions">
+          <button data-action="open-remind" data-id="${ev.id}" title="Nhắc lịch qua Zalo/SMS">🔔 Nhắc</button>
+          ${canManage? `<button data-action="open-edit-schedule" data-id="${ev.id}">✏️</button>`:''}
+          ${canManage? `<button data-action="delete-schedule" data-id="${ev.id}">🗑️</button>`:''}
+        </div>
+      </div>`).join('') : `<div class="sch-day-empty">— Không có lịch —</div>`;
+    return `<div class="sch-day-col ${isToday?'is-today':''}">
+      <div class="sch-day-head"><div class="d-thu">${escapeHtml(day.thu)}${isToday? ' · Hôm nay':''}</div><div class="d-ngay">${escapeHtml(day.ngay)}</div></div>
+      <div class="sch-day-body">${evHtml}</div>
+      ${canManage? `<button class="sch-add-btn" data-action="open-add-schedule" data-day="${escapeHtml(day.ngay)}">➕ Thêm lịch</button>`:''}
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="section-title" style="margin-top:0;"><h2>📅 Lịch công tác của Lãnh đạo UBND xã</h2><span class="hint">${week.tieuDe}</span></div>
+  <div class="sch-toolbar">
+    <select data-action="set-week">${weekOptions}</select>
+    ${canManage? `<button class="btn gold" data-action="open-new-week">🗓️ + Tạo tuần mới</button>` : ''}
+    <span style="font-size:11.5px; color:var(--ink-faint);">${canManage? 'Bạn có quyền tạo/sửa/xoá lịch (Lãnh đạo UBND xã &amp; Lãnh đạo Văn phòng).' : 'Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới chỉnh sửa được lịch. Mọi người đều xem và dùng được nút 🔔 Nhắc lịch.'}</span>
+  </div>
+  ${week.ghiChu? `<div class="sch-note-card">📌 <strong>Lưu ý:</strong> ${escapeHtml(week.ghiChu)}</div>`:''}
+  <div class="sch-week-grid">${dayCols}</div>
+  `;
+}
+
+/* ---------------- NHẮC LỊCH QUA ZALO / SMS (mở sẵn nội dung để gửi thủ công —
+   phần mềm chạy tĩnh trên GitHub Pages nên KHÔNG tự động gửi tin được; cần có
+   Zalo OA/Tổng đài SMS trả phí + máy chủ riêng mới gửi tự động được). ---------------- */
+function findEventById(id){
+  for(const w of (state.schedule||[])){
+    for(const d of w.days){
+      const ev = d.events.find(e=>e.id===id);
+      if(ev) return {ev, day:d, week:w};
+    }
+  }
+  return null;
+}
+function buildRemindText(ev, day, week){
+  const lines = [
+    `📅 NHẮC LỊCH CÔNG TÁC — UBND XÃ TÂN CHI`,
+    `${day.thu}, ngày ${day.ngay} (${week.tieuDe})`,
+    `🕐 ${ev.buoi} - ${ev.gio||''}`,
+    `📍 Địa điểm: ${ev.diaDiem||'(chưa ghi)'}`,
+    `📝 Nội dung: ${ev.noiDung}`,
+  ];
+  if(ev.laDao) lines.push(`👤 Lãnh đạo dự: ${ev.laDao}`);
+  if(ev.laiXe) lines.push(`🚗 Lái xe: ${ev.laiXe}`);
+  if(ev.thanhPhan) lines.push(`👥 Thành phần tham gia: ${ev.thanhPhan}`);
+  lines.push(`— Đề nghị các thành phần liên quan chủ động sắp xếp thời gian tham dự đúng giờ.`);
+  return lines.join('\n');
+}
+function renderRemindModal(){
+  const found = findEventById(remindEventId);
+  if(!found) return '';
+  const { ev, day, week } = found;
+  const text = buildRemindText(ev, day, week);
+  const smsHref = 'sms:?body=' + encodeURIComponent(text);
+  const zaloHref = 'https://zalo.me/';
+  return `
+  <div class="modal-overlay" data-action="close-modal-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3>🔔 Nhắc lịch công tác</h3><button class="modal-close" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <p style="font-size:12px; color:var(--ink-soft); margin:0;">Phần mềm chạy tĩnh (GitHub Pages) nên <strong>không tự động gửi</strong> được Zalo/SMS — hãy dùng các nút dưới đây để mở sẵn nội dung rồi bấm Gửi trên điện thoại hoặc Zalo của bạn. Muốn gửi tự động hàng loạt, cần đăng ký Zalo OA hoặc tổng đài SMS trả phí kèm máy chủ riêng.</p>
+      <div class="remind-text-box">${escapeHtml(text)}</div>
+      <div class="remind-channels">
+        <button class="btn gold" data-action="copy-remind-text" data-text="${encodeURIComponent(text)}">📋 Sao chép nội dung</button>
+        <a class="btn" href="${smsHref}">📱 Mở SMS (điện thoại)</a>
+        <a class="btn" href="${zaloHref}" target="_blank" rel="noopener noreferrer">💬 Mở Zalo để dán &amp; gửi</a>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-action="close-modal">Đóng</button></div>
+  </div>
+  </div>`;
+}
+
+/* ---------------- THÊM / SỬA LỊCH CÔNG TÁC (chỉ Lãnh đạo UBND xã &amp; Lãnh đạo Văn phòng) ---------------- */
+let scheduleModalDay = null; // ngày (vd '07/12') khi bấm "+ Thêm lịch"
+function renderScheduleModal(){
+  const week = currentWeek();
+  if(!week) return '';
+  const editing = editingScheduleId ? findEventById(editingScheduleId) : null;
+  const ev = editing ? editing.ev : {buoi:'Sáng', gio:'', diaDiem:'', noiDung:'', laDao:'', laiXe:'', thanhPhan:''};
+  const dayVal = editing ? editing.day.ngay : (scheduleModalDay || week.days[0].ngay);
+  const dayOptions = week.days.map(d=>`<option value="${d.ngay}" ${d.ngay===dayVal?'selected':''}>${d.thu} (${d.ngay})</option>`).join('');
+  return `
+  <div class="modal-overlay" data-action="close-modal-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3>${editing? 'Sửa lịch công tác' : 'Thêm lịch công tác'}</h3><button class="modal-close" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Ngày</label><select id="sc-ngay">${dayOptions}</select></div>
+        <div class="field"><label>Buổi</label>
+          <select id="sc-buoi">${['Sáng','Chiều','Chiều, tối','Tối'].map(b=>`<option value="${b}" ${ev.buoi===b?'selected':''}>${b}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Giờ</label><input type="text" id="sc-gio" value="${escapeHtml(ev.gio)}" placeholder="VD: 08h00"></div>
+        <div class="field"><label>Địa điểm</label><input type="text" id="sc-diadiem" value="${escapeHtml(ev.diaDiem)}" placeholder="VD: Phòng họp tầng 2, trụ sở xã"></div>
+      </div>
+      <div class="field"><label>Nội dung công việc</label><textarea id="sc-noidung">${escapeHtml(ev.noiDung)}</textarea></div>
+      <div class="field-row">
+        <div class="field"><label>Lãnh đạo UBND dự họp</label><input type="text" id="sc-ladao" value="${escapeHtml(ev.laDao)}" placeholder="VD: CT UBND, Đ/c Vương-PCT"></div>
+        <div class="field"><label>Lái xe</label><input type="text" id="sc-laixe" value="${escapeHtml(ev.laiXe)}" placeholder="VD: Ô. Hoà"></div>
+      </div>
+      <div class="field"><label>Thành phần tham gia</label><textarea id="sc-thanhphan">${escapeHtml(ev.thanhPhan)}</textarea></div>
+    </div>
+    <div class="modal-foot">
+      ${editing? `<button class="btn danger-outline" data-action="delete-schedule" data-id="${editing.ev.id}">Xoá lịch</button>` : ''}
+      <div class="spacer"></div>
+      <button class="btn" data-action="close-modal">Huỷ</button>
+      <button class="btn gold" data-action="save-schedule" data-id="${editing? editing.ev.id : ''}">Lưu</button>
+    </div>
+  </div>
+  </div>`;
+}
+function renderNewWeekModal(){
+  return `
+  <div class="modal-overlay" data-action="close-modal-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3>🗓️ Tạo tuần lịch công tác mới</h3><button class="modal-close" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Tiêu đề tuần</label><input type="text" id="nw-title" placeholder="VD: Tuần (từ 14/12 đến 20/12/2026)"></div>
+      <div class="field"><label>Ngày bắt đầu (Thứ Hai)</label><input type="date" id="nw-start"></div>
+      <p style="font-size:11.5px; color:var(--ink-faint); margin:0;">Hệ thống sẽ tự tạo đủ 7 ngày (Thứ Hai → Chủ Nhật) từ ngày bắt đầu, chưa có lịch nào — bạn bấm "➕ Thêm lịch" trong từng ngày để điền nội dung.</p>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn" data-action="close-modal">Huỷ</button>
+      <button class="btn gold" data-action="create-new-week">Tạo tuần</button>
+    </div>
+  </div>
+  </div>`;
 }
 
 /* ---------------- LỊCH SỬ TRUY CẬP (chỉ dành riêng cho Phó Chủ tịch Nguyễn Quốc Vương) ---------------- */
@@ -1236,12 +1584,24 @@ function renderOverview(){
       </div>`).join('');
   }
 
+  const gioNow = new Date().getHours();
+  const loiChao = gioNow<11 ? 'Chào buổi sáng' : (gioNow<13 ? 'Chào buổi trưa' : (gioNow<18 ? 'Chào buổi chiều' : 'Chào buổi tối'));
+  const uHero = getCurrentUser();
+  const homNayVN = new Date().toLocaleDateString('vi-VN', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'});
   return `
+  <div class="hero-banner">
+    <div class="hero-text">
+      <div class="hero-greet">${loiChao}${uHero? ', '+escapeHtml(uHero.name) : ''}! 👋</div>
+      <div class="hero-date">Hôm nay là ${homNayVN} · UBND xã Tân Chi</div>
+    </div>
+    <div class="hero-emoji">🏛️</div>
+  </div>
+
   <div class="grid grid-4">
-    <div class="card kpi"><div class="label">📋 ${monthLabel(state.currentMonth)} · Tổng công việc</div><div class="value">${s.total}</div><div class="sub">trên toàn UBND xã</div></div>
-    <div class="card kpi green"><div class="label">✅ Đã hoàn thành</div><div class="value">${s.done}</div><div class="sub">${s.pct}% tổng số công việc</div></div>
-    <div class="card kpi amber"><div class="label">🔄 Đang thực hiện</div><div class="value">${s.doing}</div><div class="sub">${s.total - s.done - s.doing} chưa bắt đầu / tạm dừng</div></div>
-    <div class="card kpi red"><div class="label">⏰ Quá hạn / cần đôn đốc</div><div class="value">${s.overdue}</div><div class="sub">so với hạn hoàn thành đã ghi</div></div>
+    <div class="card kpi"><div class="kpi-icon i-total">📋</div><div class="label">${monthLabel(state.currentMonth)} · Tổng công việc</div><div class="value">${s.total}</div><div class="sub">trên toàn UBND xã</div></div>
+    <div class="card kpi green"><div class="kpi-icon i-done">✅</div><div class="label">Đã hoàn thành</div><div class="value">${s.done}</div><div class="sub">${s.pct}% tổng số công việc</div></div>
+    <div class="card kpi amber"><div class="kpi-icon i-doing">🔄</div><div class="label">Đang thực hiện</div><div class="value">${s.doing}</div><div class="sub">${s.total - s.done - s.doing} chưa bắt đầu / tạm dừng</div></div>
+    <div class="card kpi red"><div class="kpi-icon i-overdue">⏰</div><div class="label">Quá hạn / cần đôn đốc</div><div class="value">${s.overdue}</div><div class="sub">so với hạn hoàn thành đã ghi</div></div>
   </div>
 
   <div class="section-title"><h2>Tiến độ theo phòng, ban</h2><span class="hint">${monthLabel(state.currentMonth)}</span></div>
@@ -1272,6 +1632,7 @@ function renderOverview(){
 
 /* ---------------- LIÊN KẾT HỆ THỐNG LIÊN QUAN ---------------- */
 const QUICK_LINKS = [
+  {icon:'🏢', label:'Tân Chi Số — Văn phòng số xã Tân Chi', url:'https://tanchiso.github.io'},
   {icon:'📄', label:'Quản lý văn bản &amp; điều hành tỉnh Bắc Ninh', url:'https://qlvbdh.bacninh.gov.vn/dashboard'},
   {icon:'📍', label:'Phản ánh hiện trường tỉnh Bắc Ninh', url:'https://paht.bacninh.gov.vn/'},
   {icon:'📊', label:'Quản trị thực thi tỉnh Bắc Ninh', url:'https://qttt.bacninh.gov.vn/'},
@@ -2066,6 +2427,9 @@ function renderModal(){
   if(modalMode==='login') return renderLoginModal();
   if(modalMode==='biettuot') return renderBietTuotModal();
   if(modalMode==='import-excel') return renderImportExcelModal();
+  if(modalMode==='schedule') return renderScheduleModal();
+  if(modalMode==='newweek') return renderNewWeekModal();
+  if(modalMode==='remind') return renderRemindModal();
   return '';
 }
 
@@ -2488,7 +2852,7 @@ document.addEventListener('click', async (e)=>{
   }
   if(action==='close-modal' || action==='close-modal-overlay'){
     if(action==='close-modal-overlay' && e.target !== el) return;
-    modalMode=null; editingTaskId=null; loginTargetId=null; bietTuotTaskId=null; render(); return;
+    modalMode=null; editingTaskId=null; loginTargetId=null; bietTuotTaskId=null; editingScheduleId=null; remindEventId=null; scheduleModalDay=null; render(); return;
   }
   if(action==='ask-biettuot'){
     bietTuotTaskId = el.dataset.id;
@@ -2718,6 +3082,97 @@ document.addEventListener('click', async (e)=>{
     return;
   }
 
+  if(action==='open-add-schedule'){
+    if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được thêm lịch công tác.'); return; }
+    editingScheduleId = null; scheduleModalDay = el.dataset.day; modalMode='schedule'; render(); return;
+  }
+  if(action==='open-edit-schedule'){
+    if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được sửa lịch công tác.'); return; }
+    editingScheduleId = el.dataset.id; scheduleModalDay = null; modalMode='schedule'; render(); return;
+  }
+  if(action==='delete-schedule'){
+    if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được xoá lịch công tác.'); return; }
+    const found = findEventById(el.dataset.id);
+    if(!found) return;
+    if(confirm('Xoá lịch công tác này?')){
+      found.day.events = found.day.events.filter(e=>e.id!==el.dataset.id);
+      logActivity('Xoá lịch công tác', `[${found.day.thu} ${found.day.ngay}] ${found.ev.noiDung}`);
+      modalMode=null; editingScheduleId=null;
+      await persist(); render();
+    }
+    return;
+  }
+  if(action==='save-schedule'){
+    if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được chỉnh sửa lịch công tác.'); return; }
+    const week = currentWeek();
+    if(!week) return;
+    const ngay = document.getElementById('sc-ngay').value;
+    const day = week.days.find(d=>d.ngay===ngay);
+    if(!day) return;
+    const data = {
+      buoi: document.getElementById('sc-buoi').value,
+      gio: document.getElementById('sc-gio').value.trim(),
+      diaDiem: document.getElementById('sc-diadiem').value.trim(),
+      noiDung: document.getElementById('sc-noidung').value.trim(),
+      laDao: document.getElementById('sc-ladao').value.trim(),
+      laiXe: document.getElementById('sc-laixe').value.trim(),
+      thanhPhan: document.getElementById('sc-thanhphan').value.trim()
+    };
+    if(!data.noiDung){ alert('Vui lòng nhập nội dung công việc.'); return; }
+    const id = el.dataset.id;
+    if(id){
+      // có thể đã đổi sang ngày khác → xoá khỏi ngày cũ, thêm vào ngày mới
+      for(const d of week.days){ d.events = d.events.filter(e=>e.id!==id); }
+      day.events.push({id, ...data});
+      logActivity('Sửa lịch công tác', `[${day.thu} ${day.ngay}] ${data.noiDung}`);
+    } else {
+      day.events.push({id:newId('lc'), ...data});
+      logActivity('Thêm lịch công tác', `[${day.thu} ${day.ngay}] ${data.noiDung}`);
+    }
+    modalMode=null; editingScheduleId=null; scheduleModalDay=null;
+    await persist(); render();
+    return;
+  }
+  if(action==='open-new-week'){
+    if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được tạo tuần lịch mới.'); return; }
+    modalMode='newweek'; render(); return;
+  }
+  if(action==='create-new-week'){
+    if(!canManageSchedule()){ alert('Bạn không có quyền tạo tuần lịch mới.'); return; }
+    const title = document.getElementById('nw-title').value.trim();
+    const startVal = document.getElementById('nw-start').value;
+    if(!title || !startVal){ alert('Vui lòng nhập đủ tiêu đề và ngày bắt đầu.'); return; }
+    const THU_NAMES = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+    const [y,m,d] = startVal.split('-').map(Number);
+    const start = new Date(y, m-1, d);
+    const days = [];
+    for(let i=0;i<7;i++){
+      const dt = new Date(start); dt.setDate(start.getDate()+i);
+      const thu = i===6 ? 'Chủ Nhật' : THU_NAMES[dt.getDay()];
+      days.push({thu, ngay: String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0'), events:[]});
+    }
+    const newWeek = {id:newId('w'), tieuDe:title, ghiChu:'', days};
+    if(!state.schedule) state.schedule = [];
+    state.schedule.push(newWeek);
+    state.currentWeekId = newWeek.id;
+    logActivity('Tạo tuần lịch công tác mới', title);
+    modalMode=null;
+    await persist(); render();
+    return;
+  }
+  if(action==='open-remind'){
+    remindEventId = el.dataset.id; modalMode='remind'; render(); return;
+  }
+  if(action==='copy-remind-text'){
+    const txt = decodeURIComponent(el.dataset.text);
+    try{
+      await navigator.clipboard.writeText(txt);
+      alert('Đã sao chép nội dung — dán vào Zalo/SMS/Email để gửi.');
+    }catch(e){
+      alert('Không sao chép được tự động. Vui lòng bôi đen và sao chép nội dung thủ công.');
+    }
+    return;
+  }
   if(action==='print-report'){ window.print(); return; }
   if(action==='export-excel'){ exportDashboardExcel(); return; }
   if(action==='export-field-stats'){ exportFieldStatsExcel(); return; }
@@ -2731,6 +3186,7 @@ document.addEventListener('change', async (e)=>{
   const action = el.dataset.action;
 
   if(action==='set-month'){ state.currentMonth = el.value; render(); return; }
+  if(action==='set-week'){ state.currentWeekId = el.value; render(); return; }
   if(action==='minhchung-file-selected'){
     const file = el.files && el.files[0];
     if(file) handleMinhChungFileSelected(file);
@@ -2826,6 +3282,7 @@ async function init(){
     if(snap.exists){
       state = snap.data();
       if(ensureSepMonthMigrated()) needSave = true;
+      if(ensureScheduleMigrated()) needSave = true;
     } else {
       state = defaultState();
       needSave = true;
