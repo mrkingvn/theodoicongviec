@@ -436,6 +436,30 @@ select.status-select{
 .sch-dx-act{display:flex;gap:6px;flex-shrink:0}
 .sch-ev-meta a{color:#1a5fb4;text-decoration:underline}
 @media(max-width:700px){.sch-dx-item{flex-direction:column}}
+
+/* === Lịch công tác: tách rõ SÁNG / CHIỀU, thẳng hàng giữa các ngày === */
+.sch-week-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); column-gap:10px; row-gap:0;}
+.sch-day-col{display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:0; margin-bottom:12px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden;}
+@supports not (grid-template-rows:subgrid){ .sch-day-col{display:flex; flex-direction:column;} }
+.sch-sec{padding:0 0 8px; min-width:0;}
+.sch-sec-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 10px; font-size:11.5px; font-weight:800; letter-spacing:.5px; text-transform:uppercase;}
+.sch-sec.sang .sch-sec-head{background:#FFF1D6; color:#8a5a00; border-top:1px solid #f1d9a5; border-bottom:1px solid #f1d9a5;}
+.sch-sec.chieu .sch-sec-head{background:#DCEBFB; color:#1d4f91; border-top:3px solid #fff; border-bottom:1px solid #bcd6f3;}
+.sch-sec.chieu{border-top:2px solid var(--line-strong);}
+.sch-sec-body{padding:8px 8px 0; display:flex; flex-direction:column; gap:8px;}
+.sch-sec-add{border:1px solid var(--line-strong); background:#fff; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; padding:1px 7px; color:var(--gold);}
+.sch-sec-add:hover{background:var(--gold-soft);}
+.sch-sec-empty{color:var(--ink-faint); font-size:11.5px; text-align:center; padding:10px 4px; font-style:italic;}
+.sch-ev-meta b{font-weight:700; color:var(--ink-soft);}
+.sch-att a{display:inline-block; margin:2px 4px 0 0; padding:1px 6px; border-radius:6px; background:#fff; border:1px solid var(--line-strong); text-decoration:none; color:#1a5fb4; font-weight:600;}
+.chk-group{display:flex; flex-wrap:wrap; gap:6px 8px;}
+.chk-group label.chk{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--line-strong); border-radius:999px; background:#fff; font-size:13px; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:600; color:var(--ink);}
+.chk-group label.chk:has(input:checked){background:var(--gold-soft); border-color:var(--gold); color:var(--ink);}
+.chk-group label.chk input{width:auto; margin:0; accent-color:#9b2335;}
+.field .hint-sm{font-size:11.5px; color:var(--ink-faint); text-transform:none; letter-spacing:0; font-weight:400; margin-left:6px;}
+@media(max-width:1100px){.sch-week-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:760px){.sch-week-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){.sch-week-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -969,6 +993,26 @@ function ensureLichImportedV1(){
   logActivity('Nhập lịch công tác', 'Bổ sung lịch các tuần 07/12/2026 – 03/01/2027 từ file Excel của Văn phòng ('+added+' nội dung)');
   return true;
 }
+
+/* Bổ sung lịch sáng Thứ Năm 31/12/2026 theo Giấy mời số 3175/PC04-Đ1 của Phòng PC04 – Công an thành phố — chạy 1 lần */
+function ensureLichAddedV2(){
+  if(!state || state.lichAddV2) return false;
+  const wk = ensureWeekFor(new Date(2026,11,31));
+  const day = wk.days.find(d=>d.ngay==='31/12');
+  if(day){
+    const ev = {id:newId('lc'), buoi:'Sáng', gio:'08h00',
+      diaDiem:'Hội trường lớn Công an thành phố (đường Hùng Vương, P. Tân Tiến)',
+      noiDung:'Dự Lễ công bố và trao Quyết định công nhận địa bàn đạt không ma tuý năm 2026',
+      laDao:'', laiXe:'', chuNoiDung:'Công an thành phố (PC04)', phucVu:'Công an thành phố (PC04)',
+      thanhPhan:'Đại diện Lãnh đạo UBND xã; Công an xã. Có mặt trước 10 phút để điểm danh; trang phục lịch sự.',
+      vanBan:{so:'3175/PC04-Đ1 (ngày 30/12/2026)', url:''}};
+    const k = lichKey(day.ngay, ev);
+    if(!day.events.some(e=>lichKey(day.ngay,e)===k)) day.events.push(ev);
+  }
+  state.lichAddV2 = true;
+  logActivity('Bổ sung lịch công tác', 'Thêm lịch sáng 31/12/2026: Lễ công bố, trao Quyết định công nhận địa bàn đạt không ma tuý (Giấy mời 3175/PC04-Đ1)');
+  return true;
+}
 function ensureScheduleMigrated(){
   if(!state) return false;
   if(Array.isArray(state.schedule) && state.schedule.length) return false;
@@ -1383,7 +1427,8 @@ function renderTabContent(){
 
 /* ---------------- ĐỀ XUẤT LỊCH TỪ VĂN BẢN / GIẤY MỜI ---------------- */
 let LICH_DX = [];          // các dòng đề xuất đọc từ sheet "Lịch đề xuất"
-let dxDraft = null;        // đề xuất đang được duyệt (mở hộp thoại thêm lịch)
+let dxDraft = null;
+let scheduleModalBuoi = null;        // đề xuất đang được duyệt (mở hộp thoại thêm lịch)
 function parseDMY(t){ const m=(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? new Date(+m[3],+m[2]-1,+m[1]) : null; }
 function weekIdOf(d){ const dt=new Date(d); dt.setDate(dt.getDate()-((dt.getDay()+6)%7)); return 'w-'+dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
 function ensureWeekFor(d){
@@ -1432,6 +1477,74 @@ function renderDXPanel(){
   </div>`;}).join('')}</div>`;
 }
 
+
+/* ---------------- DANH SÁCH LỰA CHỌN & FILE ĐÍNH KÈM CỦA LỊCH ---------------- */
+const LICH_LANHDAO = [
+  {k:'ct',    label:'CT UBND',        ten:'Chủ tịch Nguyễn Hữu Tuyến'},
+  {k:'vuong', label:'Đ/c Vương-PCT',  ten:'Phó Chủ tịch Nguyễn Quốc Vương'},
+  {k:'co',    label:'Đ/c Cơ-PCT',     ten:'Phó Chủ tịch Cơ'}
+];
+const LICH_LAIXE = ['Ô. Hoà','Ô. Lưu'];
+const LICH_COQUAN = ['Văn phòng HĐND-UBND','Phòng Kinh tế','Phòng VHXH','TT CƯDVSNC','TT PVHCC','Công an xã','Ban CHQS xã','VP Đảng uỷ','UBMTTQ xã','Hội, đoàn thể'];
+function composeLaDao(keys, khac){
+  const has=k=>keys.includes(k); const parts=[];
+  if(has('ct')&&has('vuong')&&has('co')) parts.push('CT UBND, 2 PCT UBND');
+  else {
+    if(has('ct')) parts.push('CT UBND');
+    if(has('vuong')&&has('co')) parts.push('2 PCT UBND');
+    else { if(has('vuong')) parts.push('Đ/c Vương-PCT'); if(has('co')) parts.push('Đ/c Cơ-PCT'); }
+  }
+  if(khac) parts.push(khac);
+  return parts.join(', ');
+}
+function parseLaDao(str){
+  const t=(str||'').trim(); const out={keys:[], khac:''};
+  if(!t) return out;
+  if(/lđ\s*ubnd?|lãnh đạo ubnd|lđub/i.test(t)){ out.keys=['ct','vuong','co']; return out; }
+  const add=k=>{ if(!out.keys.includes(k)) out.keys.push(k); };
+  if(/(^|[^p])ct(?![a-z])|chủ tịch/i.test(t.replace(/pct/ig,'P'))) add('ct');
+  if(/2\s*pct|các\s*pct|hai\s*pct/i.test(t)){ add('vuong'); add('co'); }
+  if(/vương/i.test(t)) add('vuong');
+  if(/đ\/c\s*cơ|cơ\s*-\s*pct|cơ-pct/i.test(t)) add('co');
+  if(!out.keys.length) out.khac=t;
+  return out;
+}
+function parseLaiXe(str){ const t=str||''; return {keys:LICH_LAIXE.filter(x=>(x==='Ô. Hoà'&&/ho[àa]|hòa/i.test(t))||(x==='Ô. Lưu'&&/lưu/i.test(t))), khac:(/ho[àa]|hòa|lưu/i.test(t)||!t.trim())?'':t.trim()}; }
+function parseCoQuan(str){ const t=(str||'').trim(); if(!t) return {keys:[],khac:''}; let rest=t; const keys=[]; LICH_COQUAN.forEach(o=>{ if(rest.includes(o)){ keys.push(o); rest=rest.split(o).join(''); } }); rest=rest.replace(/^[\s,;]+|[\s,;]+$/g,'').replace(/[,;]\s*[,;]/g,','); return {keys,khac:rest}; }
+function chkGroup(name, options, selected, labelOf){
+  return `<div class="chk-group" data-chk="${name}">`+options.map(o=>{ const val=typeof o==='string'?o:o.k; const lab=typeof o==='string'?o:(labelOf?labelOf(o):o.label); return `<label class="chk"><input type="checkbox" value="${escapeHtml(val)}" ${selected.includes(val)?'checked':''}> ${escapeHtml(lab)}</label>`; }).join('')+`</div>`;
+}
+function readChk(name){ return Array.from(document.querySelectorAll('[data-chk="'+name+'"] input:checked')).map(i=>i.value); }
+function evAttachHtml(ev){
+  const fs=(ev.dinhKem||[]).map(f=>`<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">📄 ${escapeHtml(f.name)}</a>`);
+  const vb=ev.vanBan||{};
+  if(vb.url) fs.unshift(`<a href="${escapeHtml(vb.url)}" target="_blank" rel="noopener">📎 ${escapeHtml(vb.so||'Văn bản, giấy mời')}</a>`);
+  else if(vb.so) fs.unshift(`<span>📎 ${escapeHtml(vb.so)}</span>`);
+  return fs.length? `<div class="sch-ev-meta sch-att">${fs.join(' ')}</div>` : '';
+}
+let modalLichFiles = [];  // file giấy mời, tài liệu kèm theo của lịch đang nhập
+let modalLichUrl = '';    // đường dẫn văn bản do hệ thống tự gắn (không nhập tay)
+function renderLichFileList(){
+  if(!modalLichFiles.length) return '<p style="font-size:12px; color:var(--ink-faint); margin:4px 0;">Chưa có file nào.</p>';
+  return modalLichFiles.map((f,i)=>`<div class="minhchung-chip"><span class="mc-icon">📄</span><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.name)}</a><span class="mc-size">${formatFileSize(f.size)}</span><button type="button" class="mc-remove" data-action="remove-lichfile" data-index="${i}" title="Gỡ file này">✕</button></div>`).join('');
+}
+async function handleLichFilesSelected(files){
+  if(!storageRef){ alert('Chưa dùng được tính năng tải file: Firebase Storage chưa được bật.'); return; }
+  const listEl=document.getElementById('lichfile-list');
+  for(const file of files){
+    if(file.size>15*1024*1024){ alert('File "'+file.name+'" nặng quá 15MB.'); continue; }
+    if(listEl) listEl.insertAdjacentHTML('beforeend','<p class="lf-uploading" style="font-size:12px; color:var(--gold);">⏳ Đang tải "'+escapeHtml(file.name)+'" lên…</p>');
+    try{
+      const path='lich/'+Date.now()+'_'+file.name.replace(/[^\w.\-]+/g,'_');
+      const snap=await storageRef.ref().child(path).put(file);
+      const url=await snap.ref.getDownloadURL();
+      modalLichFiles.push({name:file.name,url,size:file.size,uploadedAt:nowStr()});
+    }catch(e){ console.error(e); alert('Không tải được file "'+file.name+'" lên. Kiểm tra mạng hoặc quy tắc Firebase Storage.'); }
+    document.querySelectorAll('.lf-uploading').forEach(x=>x.remove());
+    const l2=document.getElementById('lichfile-list'); if(l2) l2.innerHTML=renderLichFileList();
+  }
+}
+
 /* ---------------- LỊCH CÔNG TÁC TUẦN ---------------- */
 function currentWeek(){
   const weeks = state.schedule || [];
@@ -1467,25 +1580,34 @@ function renderLich(){
     const dDate = parseDayDate(day.ngay);
     const isToday = isSameDate(dDate, today);
     const evs = sortEventsOfDay(day);
-    const evHtml = evs.length ? evs.map(ev=>`
+    const evCard = ev=>`
       <div class="sch-event ${buoiClass(ev.buoi)}">
-        <div class="sch-ev-time">🕐 ${escapeHtml(ev.gio||'')} · ${escapeHtml(ev.buoi||'')}</div>
+        <div class="sch-ev-time">🕐 ${escapeHtml(ev.gio||'(chưa rõ giờ)')}${/tối/i.test(ev.buoi||'')?' · 🌙 Tối':''}</div>
         <div class="sch-ev-title">${escapeHtml(ev.noiDung)}</div>
         ${ev.diaDiem? `<div class="sch-ev-loc">📍 ${escapeHtml(ev.diaDiem)}</div>`:''}
-        ${ev.laDao? `<div class="sch-ev-meta">👤 ${escapeHtml(ev.laDao)}</div>`:''}
-        ${ev.laiXe? `<div class="sch-ev-meta">🚗 ${escapeHtml(ev.laiXe)}</div>`:''}
+        ${ev.laDao? `<div class="sch-ev-meta">👤 <b>LĐ dự:</b> ${escapeHtml(ev.laDao)}</div>`:''}
+        ${ev.laiXe? `<div class="sch-ev-meta">🚗 <b>Lái xe:</b> ${escapeHtml(ev.laiXe)}</div>`:''}
+        ${ev.chuNoiDung? `<div class="sch-ev-meta">📝 <b>Chuẩn bị nội dung:</b> ${escapeHtml(ev.chuNoiDung)}</div>`:''}
+        ${ev.phucVu? `<div class="sch-ev-meta">🛠️ <b>Phục vụ hội nghị:</b> ${escapeHtml(ev.phucVu)}</div>`:''}
         ${ev.thanhPhan? `<div class="sch-ev-meta">👥 ${escapeHtml(ev.thanhPhan)}</div>`:''}
-        ${ev.vanBan&&ev.vanBan.url? `<div class="sch-ev-meta">📎 <a href="${escapeHtml(ev.vanBan.url)}" target="_blank" rel="noopener">${escapeHtml(ev.vanBan.so||'Văn bản, giấy mời')}</a></div>`:''}
+        ${evAttachHtml(ev)}
         <div class="sch-ev-actions">
           <button data-action="open-remind" data-id="${ev.id}" title="Nhắc lịch qua Zalo/SMS">🔔 Nhắc</button>
           ${canManage? `<button data-action="open-edit-schedule" data-id="${ev.id}">✏️</button>`:''}
           ${canManage? `<button data-action="delete-schedule" data-id="${ev.id}">🗑️</button>`:''}
         </div>
-      </div>`).join('') : `<div class="sch-day-empty">— Không có lịch —</div>`;
+      </div>`;
+    const sec = (cls, title, list, buoiVal)=>`
+      <div class="sch-sec ${cls}">
+        <div class="sch-sec-head"><span>${title}${list.length? ' ('+list.length+')':''}</span>${canManage? `<button class="sch-sec-add" data-action="open-add-schedule" data-day="${escapeHtml(day.ngay)}" data-buoi="${buoiVal}" title="Thêm lịch ${buoiVal==='Sáng'?'buổi sáng':'buổi chiều'}">➕</button>`:''}</div>
+        <div class="sch-sec-body">${list.length? list.map(evCard).join('') : '<div class="sch-sec-empty">— Trống —</div>'}</div>
+      </div>`;
+    const sangList = evs.filter(e=>/sáng/i.test(e.buoi||'') && !/chiều/i.test(e.buoi||''));
+    const chieuList = evs.filter(e=>!sangList.includes(e));
     return `<div class="sch-day-col ${isToday?'is-today':''}">
       <div class="sch-day-head"><div class="d-thu">${escapeHtml(day.thu)}${isToday? ' · Hôm nay':''}</div><div class="d-ngay">${escapeHtml(day.ngay)}</div></div>
-      <div class="sch-day-body">${evHtml}</div>
-      ${canManage? `<button class="sch-add-btn" data-action="open-add-schedule" data-day="${escapeHtml(day.ngay)}">➕ Thêm lịch</button>`:''}
+      ${sec('sang','☀️ Buổi sáng',sangList,'Sáng')}
+      ${sec('chieu','🌤️ Buổi chiều, tối',chieuList,'Chiều')}
     </div>`;
   }).join('');
 
@@ -1525,6 +1647,8 @@ function buildRemindText(ev, day, week){
   ];
   if(ev.laDao) lines.push(`👤 Lãnh đạo dự: ${ev.laDao}`);
   if(ev.laiXe) lines.push(`🚗 Lái xe: ${ev.laiXe}`);
+  if(ev.chuNoiDung) lines.push(`📝 Chuẩn bị nội dung: ${ev.chuNoiDung}`);
+  if(ev.phucVu) lines.push(`🛠️ Chuẩn bị điều kiện phục vụ: ${ev.phucVu}`);
   if(ev.thanhPhan) lines.push(`👥 Thành phần tham gia: ${ev.thanhPhan}`);
   lines.push(`— Đề nghị các thành phần liên quan chủ động sắp xếp thời gian tham dự đúng giờ.`);
   return lines.join('\n');
@@ -1560,9 +1684,10 @@ function renderScheduleModal(){
   const week = currentWeek();
   if(!week) return '';
   const editing = editingScheduleId ? findEventById(editingScheduleId) : null;
-  const ev = editing ? editing.ev : (dxDraft ? {buoi:buoiFromGio(dxDraft.gio), gio:dxDraft.gio, diaDiem:dxDraft.diaDiem, noiDung:dxDraft.noiDung, laDao:dxDraft.laDao, laiXe:'', thanhPhan:dxDraft.thanhPhan, vanBan:{so:dxDraft.so,url:dxDraft.url}} : {buoi:'Sáng', gio:'', diaDiem:'', noiDung:'', laDao:'', laiXe:'', thanhPhan:''});
+  const ev = editing ? editing.ev : (dxDraft ? {buoi:buoiFromGio(dxDraft.gio), gio:dxDraft.gio, diaDiem:dxDraft.diaDiem, noiDung:dxDraft.noiDung, laDao:dxDraft.laDao, laiXe:'', thanhPhan:dxDraft.thanhPhan, vanBan:{so:dxDraft.so,url:dxDraft.url}} : {buoi:(scheduleModalBuoi||'Sáng'), gio:'', diaDiem:'', noiDung:'', laDao:'', laiXe:'', thanhPhan:''});
   const dayVal = editing ? editing.day.ngay : (dxDraft ? dxDraft.ngay.slice(0,5) : (scheduleModalDay || week.days[0].ngay));
   const dayOptions = week.days.map(d=>`<option value="${d.ngay}" ${d.ngay===dayVal?'selected':''}>${d.thu} (${d.ngay})</option>`).join('');
+  const ld=parseLaDao(ev.laDao), lx=parseLaiXe(ev.laiXe), cn=parseCoQuan(ev.chuNoiDung), pv=parseCoQuan(ev.phucVu);
   return `
   <div class="modal-overlay" data-action="close-modal-overlay">
   <div class="modal">
@@ -1579,14 +1704,29 @@ function renderScheduleModal(){
         <div class="field"><label>Địa điểm</label><input type="text" id="sc-diadiem" value="${escapeHtml(ev.diaDiem)}" placeholder="VD: Phòng họp tầng 2, trụ sở xã"></div>
       </div>
       <div class="field"><label>Nội dung công việc</label><textarea id="sc-noidung">${escapeHtml(ev.noiDung)}</textarea></div>
-      <div class="field-row">
-        <div class="field"><label>Lãnh đạo UBND dự họp</label><input type="text" id="sc-ladao" value="${escapeHtml(ev.laDao)}" placeholder="VD: CT UBND, Đ/c Vương-PCT"></div>
-        <div class="field"><label>Lái xe</label><input type="text" id="sc-laixe" value="${escapeHtml(ev.laiXe)}" placeholder="VD: Ô. Hoà"></div>
+      <div class="field"><label>Lãnh đạo UBND dự <span class="hint-sm">(chọn một hoặc nhiều)</span></label>
+        ${chkGroup('ladao', LICH_LANHDAO, ld.keys, o=>o.ten)}
+        <input type="text" id="sc-ladao-khac" value="${escapeHtml(ld.khac)}" placeholder="Khác (nếu có)" style="margin-top:6px;">
+      </div>
+      <div class="field"><label>Lái xe</label>
+        ${chkGroup('laixe', LICH_LAIXE, lx.keys)}
+        <input type="text" id="sc-laixe-khac" value="${escapeHtml(lx.khac)}" placeholder="Khác (nếu có)" style="margin-top:6px;">
+      </div>
+      <div class="field"><label>Cơ quan chủ trì chuẩn bị nội dung</label>
+        ${chkGroup('chunoidung', LICH_COQUAN, cn.keys)}
+        <input type="text" id="sc-chunoidung-khac" value="${escapeHtml(cn.khac)}" placeholder="Cơ quan khác (nếu có)" style="margin-top:6px;">
+      </div>
+      <div class="field"><label>Cơ quan chuẩn bị điều kiện phục vụ hội nghị</label>
+        ${chkGroup('phucvu', LICH_COQUAN, pv.keys)}
+        <input type="text" id="sc-phucvu-khac" value="${escapeHtml(pv.khac)}" placeholder="Cơ quan khác (nếu có)" style="margin-top:6px;">
       </div>
       <div class="field"><label>Thành phần tham gia</label><textarea id="sc-thanhphan">${escapeHtml(ev.thanhPhan)}</textarea></div>
-      <div class="field-row">
-        <div class="field"><label>Văn bản / giấy mời (số, ký hiệu)</label><input type="text" id="sc-vbso" value="${escapeHtml((ev.vanBan&&ev.vanBan.so)||'')}" placeholder="VD: 123/GM-UBND"></div>
-        <div class="field"><label>Đường dẫn văn bản (link)</label><input type="text" id="sc-vburl" value="${escapeHtml((ev.vanBan&&ev.vanBan.url)||'')}" placeholder="https://..."></div>
+      <div class="field"><label>Số, ký hiệu giấy mời / văn bản</label><input type="text" id="sc-vbso" value="${escapeHtml((ev.vanBan&&ev.vanBan.so)||'')}" placeholder="VD: 123/GM-UBND"></div>
+      <div class="field">
+        <label>📎 Giấy mời và tài liệu kèm theo <span class="hint-sm">(ảnh chụp, PDF, Word — tối đa 15MB/file)</span></label>
+        <div id="lichfile-list">${renderLichFileList()}</div>
+        <input type="file" id="sc-file-input" data-action="lichfile-selected" multiple style="display:none" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx">
+        <button type="button" class="btn small" data-action="pick-lichfile" style="justify-self:start; margin-top:4px;">➕ Chọn file để tải lên</button>
       </div>
     </div>
     <div class="modal-foot">
@@ -2346,7 +2486,7 @@ async function buildLichWorkbook(ExcelJS, week){
       const list=evs.filter(e=>rank(e.buoi)===rk), bStart=r, n=Math.max(list.length+1,2), fill=solid(rk===0?AM:PM);
       for(let i=0;i<n;i++){
         const e=list[i], row=ws.getRow(r);
-        const vals={C:e?e.gio:'',D:e?e.diaDiem:'',E:e?e.noiDung:'',F:e?e.laDao:'',G:e?e.laiXe:'',H:e?e.thanhPhan:''};
+        const vals={C:e?e.gio:'',D:e?e.diaDiem:'',E:e?e.noiDung:'',F:e?e.laDao:'',G:e?e.laiXe:'',H:e?[e.thanhPhan, e.chuNoiDung?('Chuẩn bị nội dung: '+e.chuNoiDung):'', e.phucVu?('Phục vụ: '+e.phucVu):''].filter(Boolean).join('\n'):''};
         ['C','D','E','F','G','H'].forEach(c=>{
           const cell=ws.getCell(c+r); cell.value=vals[c]||null; cell.font=TNR(12); cell.fill=fill; cell.border=BORDER;
           cell.alignment=(c==='E')?{horizontal:'center',vertical:'middle',wrapText:true}:CEN;
@@ -3451,11 +3591,11 @@ document.addEventListener('click', async (e)=>{
 
   if(action==='open-add-schedule'){
     if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được thêm lịch công tác.'); return; }
-    editingScheduleId = null; scheduleModalDay = el.dataset.day; modalMode='schedule'; render(); return;
+    editingScheduleId = null; scheduleModalDay = el.dataset.day; scheduleModalBuoi = el.dataset.buoi||null; dxDraft=null; modalLichFiles=[]; modalLichUrl=''; modalMode='schedule'; render(); return;
   }
   if(action==='open-edit-schedule'){
     if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được sửa lịch công tác.'); return; }
-    editingScheduleId = el.dataset.id; scheduleModalDay = null; modalMode='schedule'; render(); return;
+    editingScheduleId = el.dataset.id; scheduleModalDay = null; scheduleModalBuoi=null; dxDraft=null; { const f0=findEventById(el.dataset.id); modalLichFiles=(f0&&f0.ev.dinhKem)?f0.ev.dinhKem.slice():[]; modalLichUrl=(f0&&f0.ev.vanBan&&f0.ev.vanBan.url)||''; } modalMode='schedule'; render(); return;
   }
   if(action==='delete-schedule'){
     if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được xoá lịch công tác.'); return; }
@@ -3476,17 +3616,21 @@ document.addEventListener('click', async (e)=>{
     const ngay = document.getElementById('sc-ngay').value;
     const day = week.days.find(d=>d.ngay===ngay);
     if(!day) return;
+    const joinSel=(name,khacId)=>{ const k=(document.getElementById(khacId).value||'').trim(); return readChk(name).concat(k?[k]:[]).join(', '); };
     const data = {
       buoi: document.getElementById('sc-buoi').value,
       gio: document.getElementById('sc-gio').value.trim(),
       diaDiem: document.getElementById('sc-diadiem').value.trim(),
       noiDung: document.getElementById('sc-noidung').value.trim(),
-      laDao: document.getElementById('sc-ladao').value.trim(),
-      laiXe: document.getElementById('sc-laixe').value.trim(),
-      thanhPhan: document.getElementById('sc-thanhphan').value.trim()
+      laDao: composeLaDao(readChk('ladao'), (document.getElementById('sc-ladao-khac').value||'').trim()),
+      laiXe: joinSel('laixe','sc-laixe-khac'),
+      chuNoiDung: joinSel('chunoidung','sc-chunoidung-khac'),
+      phucVu: joinSel('phucvu','sc-phucvu-khac'),
+      thanhPhan: document.getElementById('sc-thanhphan').value.trim(),
+      dinhKem: modalLichFiles.slice()
     };
-    const vbso=(document.getElementById('sc-vbso').value||'').trim(), vburl=(document.getElementById('sc-vburl').value||'').trim();
-    if(vburl||vbso) data.vanBan={so:vbso,url:vburl};
+    const vbso=(document.getElementById('sc-vbso').value||'').trim();
+    if(vbso||modalLichUrl) data.vanBan={so:vbso,url:modalLichUrl};
     if(!data.noiDung){ alert('Vui lòng nhập nội dung công việc.'); return; }
     const id = el.dataset.id;
     if(id){
@@ -3503,11 +3647,14 @@ document.addEventListener('click', async (e)=>{
     await persist(); render();
     return;
   }
+  if(action==='pick-lichfile'){ const inp=document.getElementById('sc-file-input'); if(inp) inp.click(); return; }
+  if(action==='lichfile-selected'){ const fl=Array.from(el.files||[]); el.value=''; if(fl.length) await handleLichFilesSelected(fl); return; }
+  if(action==='remove-lichfile'){ const i=parseInt(el.dataset.index,10); if(!isNaN(i)) modalLichFiles.splice(i,1); const l=document.getElementById('lichfile-list'); if(l) l.innerHTML=renderLichFileList(); return; }
   if(action==='dx-duyet'){
     if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được duyệt lịch.'); return; }
     const x=LICH_DX.find(v=>v.id===el.dataset.id); if(!x) return;
     const wk=ensureWeekFor(parseDMY(x.ngay)); state.currentWeekId=wk.id;
-    dxDraft=x; editingScheduleId=null; scheduleModalDay=null; modalMode='schedule'; render(); return;
+    dxDraft=x; editingScheduleId=null; scheduleModalDay=null; scheduleModalBuoi=null; modalLichFiles=[]; modalLichUrl=x.url||''; modalMode='schedule'; render(); return;
   }
   if(action==='dx-boqua'){
     if(!canManageSchedule()) return;
@@ -3700,9 +3847,10 @@ function renderDeptTableOnly(deptId){
       if(ensureScheduleMigrated()) needSave = true;
       if(ensureChuTichRenamed()) needSave = true;
       if(ensureLichImportedV1()) needSave = true;
+      if(ensureLichAddedV2()) needSave = true;
     } else {
       state = defaultState();
-      ensureLichImportedV1();
+      ensureLichImportedV1(); ensureLichAddedV2();
       needSave = true;
     }
     if(needSave) await docRef.set(JSON.parse(JSON.stringify(state)));
