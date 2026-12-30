@@ -921,8 +921,8 @@ function ensureChuTichRenamed(){
   const OLD='Nguyễn Thị Lụa', NEW='Nguyễn Hữu Tuyến';
   let n=0;
   const fix = x => (typeof x==='string' && x.includes(OLD)) ? (n++, x.split(OLD).join(NEW)) : x;
-  (state.staff||[]).forEach(s=>{ s.name = fix(s.name); });
-  (state.tasks||[]).forEach(t=>{ t.chuTri=fix(t.chuTri); t.thucHien=fix(t.thucHien); t.phoiHop=fix(t.phoiHop); t.lastEditedBy=fix(t.lastEditedBy); });
+  (state.staff||[]).forEach(s=>{ if(typeof s.name==='string') s.name = fix(s.name); });
+  (state.tasks||[]).forEach(t=>{ ['chuTri','thucHien','phoiHop','lastEditedBy'].forEach(k=>{ if(typeof t[k]==='string') t[k]=fix(t[k]); }); });
   try{ if(localStorage.getItem('ubnd_myname')===OLD) localStorage.setItem('ubnd_myname', NEW);
     const cu = JSON.parse(localStorage.getItem('ubnd_current_user')||'null'); if(cu && cu.name===OLD){ cu.name=NEW; localStorage.setItem('ubnd_current_user', JSON.stringify(cu)); } }catch(e){}
   state.renameTuyenV1 = true;
@@ -1076,7 +1076,7 @@ async function persist(){
   }
   try{
     isApplyingRemote = true; // bỏ qua 1 lần "vọng lại" từ chính mình
-    await docRef.set(state);
+    await docRef.set(JSON.parse(JSON.stringify(state)));
   }catch(e){
     console.error('Lỗi lưu dữ liệu lên Firestore:', e);
     alert('Không lưu được lên máy chủ dùng chung. Kiểm tra kết nối mạng hoặc Quy tắc bảo mật Firestore (xem hướng dẫn).');
@@ -3405,7 +3405,7 @@ function renderDeptTableOnly(deptId){
       state = defaultState();
       needSave = true;
     }
-    if(needSave) await docRef.set(state);
+    if(needSave) await docRef.set(JSON.parse(JSON.stringify(state)));
     applyMonthDefaultOnce();
     firestoreReady = true;
     render();
