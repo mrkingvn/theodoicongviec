@@ -37,7 +37,7 @@ const loadG=()=>{let raw={};try{raw=JSON.parse(localStorage.getItem('tanchi-cfg'
   g.profiles.forEach(p=>{const d=P_DEF.find(x=>x.id===p.id)||P_DEF.find(x=>x.id==='hoi');for(const k of P_KEYS)if(p[k]==null)p[k]=d[k]});
   P_KEYS.forEach(k=>{if(k in g&&k!=='name')delete g[k]});return g};
 let G=loadG();
-const SK='tanchi-skey',KK=['apiKey','geminiKey','groqKey'];try{if(G.keySession){const o=JSON.parse(sessionStorage.getItem(SK)||'null');if(o&&typeof o==='object')KK.forEach(k=>{if(!G[k])G[k]=o[k]||''});else if(!G.apiKey)G.apiKey=sessionStorage.getItem(SK)||''}}catch(e){}
+const SK='tanchi-skey',KK=['apiKey','geminiKey','groqKey','vivibeKey'];try{if(G.keySession){const o=JSON.parse(sessionStorage.getItem(SK)||'null');if(o&&typeof o==='object')KK.forEach(k=>{if(!G[k])G[k]=o[k]||''});else if(!G.apiKey)G.apiKey=sessionStorage.getItem(SK)||''}}catch(e){}
 const persist=()=>{try{if(G.keySession){const o={},c={...G};KK.forEach(k=>{o[k]=G[k]||'';c[k]=''});sessionStorage.setItem(SK,JSON.stringify(o));localStorage.setItem('tanchi-cfg',JSON.stringify(c))}else{sessionStorage.removeItem(SK);localStorage.setItem('tanchi-cfg',JSON.stringify(G))}}catch(e){}};
 TC.P=()=>G.profiles.find(p=>p.id===G.cur&&p.on!==false)||G.profiles.find(p=>p.on!==false)||G.profiles[0];
 const KORD={dang:0,hd:1,cq:2,mt:3};const kSort=l=>l.map((p,i)=>[p,i]).sort((a,b)=>((KORD[a[0].kind]??9)-(KORD[b[0].kind]??9))||(a[1]-b[1])).map(x=>x[0]);TC.KORD=KORD;
@@ -57,7 +57,7 @@ TC.uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 TC.sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- nạp thư viện ---------- */
-const LIBS={fontkit:'lib/fontkit.min.js',pdfjs:'lib/pdf.min.js',zip:'lib/jszip.min.js',xlsx:'lib/xlsx.full.min.js',mammoth:'lib/mammoth.browser.min.js',qr:'lib/qrcode.js',jsqr:'lib/jsQR.js',barcode:'lib/JsBarcode.all.min.js',heic:'lib/heic2any.min.js'};
+const LIBS={fontkit:'lib/fontkit.min.js',pdfjs:'lib/pdf.min.js',zip:'lib/jszip.min.js',xlsx:'lib/xlsx.full.min.js',mammoth:'lib/mammoth.browser.min.js',qr:'lib/qrcode.js',jsqr:'lib/jsQR.js',barcode:'lib/JsBarcode.all.min.js',heic:'lib/heic2any.min.js',lame:'lib/lame/lame.min.js'};
 const loaded={};
 TC.lib=(...names)=>Promise.all(names.map(n=>loaded[n]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIBS[n];s.onload=ok;s.onerror=()=>{delete loaded[n];no(new Error('Không tải được thư viện '+n))};document.head.append(s)})));
 TC.pdfjs=async()=>{await TC.lib('pdfjs');const p=window.pdfjsLib;if(!p.__set){p.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';p.__set=1}return p};
