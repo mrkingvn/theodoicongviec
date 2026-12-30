@@ -1529,7 +1529,46 @@ async function loadVanBanJson(){
     if(!r.ok) return;
     const j = await r.json();
     if(Array.isArray(j) && j.length){ VANBAN_LIST = j; if(typeof render==='function') render(); }
-  }catch(e){ /* dùng bản nhúng */ }
+    await autoAssignVanBan();
+  }catch(e){ console.warn('vb-load',e&&e.message); }
+}
+
+/* Tự động giao việc từ văn bản chỉ đạo MỚI (so với danh sách đã ghi nhận).
+   Lần đầu: chỉ ghi nhận mốc (các văn bản hiện có), KHÔNG tạo việc hàng loạt.
+   Các lần sau: văn bản mới thuộc Phòng Kinh tế / Văn phòng → tự tạo nhiệm vụ trong tháng hiện tại,
+   hạn hoàn thành lấy từ trường "han" của văn bản (đọc từ nội dung văn bản). */
+let didAutoAssign = false;
+async function autoAssignVanBan(){
+  if(didAutoAssign || !firestoreReady || !state || !Array.isArray(VANBAN_LIST) || !VANBAN_LIST.length) return;
+  didAutoAssign = true;
+  try{
+    if(!state.vbAuto){
+      state.vbAuto = {since: nowStr(), seen: VANBAN_LIST.map(v=>v.id)};
+      logActivity('Tự động giao việc từ văn bản', 'Ghi nhận mốc '+VANBAN_LIST.length+' văn bản hiện có; từ nay văn bản mới sẽ tự được giao việc');
+      await persist(); return;
+    }
+    const seen = new Set(state.vbAuto.seen||[]);
+    const linked = new Set(); state.tasks.forEach(t=>(t.vanBan||[]).forEach(v=>linked.add(v.id)));
+    const fresh = VANBAN_LIST.filter(v=>!seen.has(v.id));
+    if(!fresh.length) return;
+    const month = currentMonthKey();
+    if(!state.months.includes(month)){ state.months.push(month); state.months.sort(); }
+    let n=0;
+    fresh.forEach(v=>{
+      seen.add(v.id);
+      if(linked.has(v.id) || (v.dept!=='kt' && v.dept!=='vp')) return;
+      const dept = v.dept;
+      state.tasks.push({id:newId(dept), month, dept, linhVuc:v.linhVuc,
+        noiDung:`Triển khai ${v.loai} ${v.so&&v.so!=='Chưa rõ'?'số '+v.so+' ':''}của ${v.coQuan}: ${v.trichYeu}`,
+        yeuCau:'', thoiHan: v.han||'', hanHoanThanh: vbIsoHan(v.han), status:'todo', chuTri:'', thucHien:'', phoiHop:'', diem:'',
+        ghiChu:`Tự động giao từ văn bản chỉ đạo ngày ${v.ngay}`+(v.han?'':' — văn bản chưa nêu rõ thời hạn, cần bổ sung')+(v.ghiChu?` — ${v.ghiChu}`:''),
+        vanBan:[{id:v.id, so:v.so, trichYeu:v.trichYeu, url:v.url}], lastEditedBy:'Hệ thống (tự động)', lastEditedAt:nowStr()});
+      n++;
+    });
+    state.vbAuto.seen = Array.from(seen);
+    if(n) logActivity('Tự động giao việc từ văn bản', `Tạo ${n} nhiệm vụ mới từ văn bản chỉ đạo (${monthLabel(month)})`);
+    await persist(); render();
+  }catch(e){ console.error('autoAssignVanBan', e); }
 }
 function vbDateKey(d){ const m=(d||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0') : '0'; }
 function vbIsoHan(h){ const m=(h||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''; }
