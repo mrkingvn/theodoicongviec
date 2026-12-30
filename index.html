@@ -428,6 +428,14 @@ select.status-select{
   body{background:#fff;}
   .card, .table-wrap{box-shadow:none; border:1px solid #999;}
 }
+
+.sch-dx-panel{background:#fff8e6;border:1px solid #e8c766;border-radius:12px;padding:12px 14px;margin:12px 0}
+.sch-dx-title{font-weight:700;color:#7a5200;margin-bottom:8px}
+.sch-dx-item{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-top:1px dashed #e8c766;font-size:13.5px}
+.sch-dx-item:first-of-type{border-top:0}
+.sch-dx-act{display:flex;gap:6px;flex-shrink:0}
+.sch-ev-meta a{color:#1a5fb4;text-decoration:underline}
+@media(max-width:700px){.sch-dx-item{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -929,6 +937,38 @@ function ensureChuTichRenamed(){
   logActivity('Cập nhật danh sách cán bộ', 'Đổi tên Chủ tịch UBND xã thành Nguyễn Hữu Tuyến');
   return true;
 }
+const LICH_IMPORT_V1 = [{"id":"w-2026-12-07","tieuDe":"Tuần (từ 07/12 đến 13/12/2026)","days":[{"thu":"Thứ Hai","ngay":"07/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Hội trường UBND P. Mão Điền","noiDung":"Dự kỳ họp thứ 8 (chuyên đề) HĐND P. Mão Điền, bầu chức danh CT UBND phường và chúc mừng đ/c Tân Chủ tịch UBND phường","laDao":"CT UBND","laiXe":"","thanhPhan":"Đoàn lãnh đạo xã và các phòng, ban, cơ quan tập trung 8h00 xuất phát"},{"buoi":"Chiều","gio":"14h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Giao ban TTĐU xã","laDao":"CT UBND","laiXe":"","thanhPhan":"Phòng Kinh tế chuẩn bị nội dung trình"}]},{"thu":"Thứ Ba","ngay":"08/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp BTV Đảng uỷ tháng 12: Xem xét các tờ trình, báo cáo theo thẩm quyền","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":"Lãnh đạo UBMTTQ TP và đại diện các cơ quan giúp việc của Thành uỷ, UBND TP"},{"buoi":"Chiều","gio":"13h30","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Hội nghị trực tuyến tổng kết công tác QPĐP, công tác GDQP&AN năm 2026 trên địa bàn Thành phố","laDao":"CT UBND, Đ/c Vương-PCT","laiXe":"","thanhPhan":"Bí thư ĐU, CT UBND xã, Trưởng CA, CHT' BCHQS xã, Trưởng các phòng, ban, ngành, đoàn thể xã"},{"buoi":"Chiều","gio":"14h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp UBND xã tháng 12. 2026","laDao":"CT UBND, Đ/c Vương-PCT","laiXe":"","thanhPhan":"Mời TT ĐU, HĐND, MTTQ xã; CA xã, Ban CHQS xã, các phòng, trung tâm, trường học, y tế, trưởng thôn."},{"buoi":"Chiều","gio":"14h00","diaDiem":"Hội trường tầng 2, UBND Phường Phù Lãng","noiDung":"HN tổng kết công tác thi đua cụm số 4 (Tân Chi, Yên Trung, Văn Môn, Đại Đồng, Phật Tích, Tam Giang, Chi Lăng, Tam Đa, Liên Bão, Tiên Du, Phù Lãng)","laDao":"Đ/c Cơ-PCT","laiXe":"","thanhPhan":"Đ/c Tụ - Trưởng phòng VHXH"},{"buoi":"Chiều","gio":"15h00","diaDiem":"Hội trường tầng 3, BHXH cơ sở Tiên Du","noiDung":"Triển khai \"Tháng cao điểm vận động nhân dân tham gia BHYT năm 2027","laDao":"","laiXe":"","thanhPhan":"LĐ và cán bộ phòng VHXH xã"}]},{"thu":"Thứ Tư","ngay":"09/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Quảng trường 03/2, phường Bắc Giang","noiDung":"Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026","laDao":"CT UBND","laiXe":"Ô. Hoà","thanhPhan":"Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã."},{"buoi":"Chiều","gio":"14h00","diaDiem":"Quảng trường 03/2, phường Bắc Giang","noiDung":"Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026","laDao":"CT UBND","laiXe":"Ô. Hoà","thanhPhan":"Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã."}]},{"thu":"Thứ Năm","ngay":"10/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Quảng trường 03/2, phường Bắc Giang","noiDung":"Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026","laDao":"CT UBND","laiXe":"Ô. Hoà","thanhPhan":"Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã."},{"buoi":"Sáng","gio":"08h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp giao ban lãnh đạo UBND xã","laDao":"CT và các PCT UBND","laiXe":"","thanhPhan":"Trưởng phòng Kinh tế, phòng VHXH, GĐ TrTCUDVSNC chuẩn bị nội dung báo cáo"},{"buoi":"Chiều","gio":"14h00","diaDiem":"Quảng trường 03/2, phường Bắc Giang","noiDung":"Họp HĐND Thành phố, kỳ họp thường lệ cuối năm 2026","laDao":"CT UBND","laiXe":"Ô. Hoà","thanhPhan":"Thành phần dự họp: BTĐU, CT HĐND, CT UBND xã."},{"buoi":"Tối","gio":"19h30","diaDiem":"các thôn","noiDung":"Kiểm tra, động viên các Tổ công tác triển khai bình dân học vụ số tại các thôn","laDao":"CT UBND, Đ/c Cơ-PCT","laiXe":"","thanhPhan":"Chỉ huy Công an xã, LĐ Phòng VHXH, Trung tâm CƯDVSNC. (Phòng VHXH chuẩn bị nội dung)"}]},{"thu":"Thứ Sáu","ngay":"11/12","events":[]},{"thu":"Thứ Bảy","ngay":"12/12","events":[{"buoi":"Sáng","gio":"05h00","diaDiem":"xã Đại Sơn","noiDung":"Công tác tại xã Đại Sơn","laDao":"CT và các PCT UBND","laiXe":"","thanhPhan":"VP phối hợp MTTQ chuẩn bị các nội dung liên quan"},{"buoi":"Sáng","gio":"10h15","diaDiem":"UBND phường Tiên Du","noiDung":"Ký pháp lý nhân bản hồ sơ bản đồ địa giới hành chính cấp xã","laDao":"Đ/c Vương-PCT","laiXe":"","thanhPhan":"PCT UBND xã; LĐ PKT, P VHXH xã."}]},{"thu":"Chủ Nhật","ngay":"13/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp lãnh đạo, rà soát dự kiến phân bổ dự toán ngân sách năm 2027 các cơ quan, đơn vị","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":"Thủ trưởng các cơ quan; CB PKT phụ trách phân bổ dự toán"},{"buoi":"Chiều","gio":"14h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp lãnh đạo UBND xã làm việc với Phòng Kinh tế","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":"Trưởng phòng và các bộ phận liên quan"}]}]},{"id":"w-2026-12-14","tieuDe":"Tuần (từ 14/12 đến 20/12/2026)","days":[{"thu":"Thứ Hai","ngay":"14/12","events":[{"buoi":"Chiều","gio":"13h45-15h30","diaDiem":"Phòng họp tầng 2, Trụ sở xã","noiDung":"Lễ triển khai chương trình cập nhật kiến thức kỹ năng công nghệ số, chuyển đổi số trên nền tảng bình dân học vụ số quốc gia (cv545","laDao":"","laiXe":"","thanhPhan":"Đại diện TT ĐU xã; can bộ phụ trách chuyển đổi số của ĐU, UBND xã"},{"buoi":"Chiều","gio":"14h00","diaDiem":"Phòng số 3, tầng 4, Trung tâm Hội nghị, Quảng trường 3/2","noiDung":"Hội nghị tổng kết công tác phòng cháy, chữa cháy rừng 2025 - 2026 và bảo đảm an ninh lâm nghiệp năm 2026 (gm 1150)","laDao":"Đ/c Vương-PCT","laiXe":"","thanhPhan":"LĐ UBND"},{"buoi":"Chiều","gio":"14h30","diaDiem":"Hội trường A, Trụ sở xã","noiDung":"Trực tuyến kế hoạch thực hiện đo đạc, lập bản đồ địa chính, cơ sở DLĐĐ","laDao":"","laiXe":"","thanhPhan":"Phòng Kinh tế"}]},{"thu":"Thứ Ba","ngay":"15/12","events":[{"buoi":"Sáng","gio":"08h15","diaDiem":"Phòng họp tầng 2, Trụ sở xã","noiDung":"Trực tuyến tập huấn quản trị hệ thống thông tin giải quyết TTHC ngành Nội vụ","laDao":"Đ/c Cơ-PCT","laiXe":"","thanhPhan":"LĐ, cán bộ phòng VHXH, cán bộ tiếp nhận hồ sơ TTHC"},{"buoi":"Chiều","gio":"13h15","diaDiem":"Hội trường lớn,, Công an thành phố","noiDung":"Hội nghị tập huấn bảo đảm an ninh công nhân năm 2026","laDao":"Đ/c Vương-PCT","laiXe":"","thanhPhan":"Chỉ huy Công an xã"},{"buoi":"Chiều","gio":"15h00","diaDiem":"Hội trường tầng 3, BHXH cơ sở Tiên Du","noiDung":"Hội nghị triển khai chính sách BHXH, BHYT (gm 118, tb 126","laDao":"CT UBND, Đ/c Cơ-PCT","laiXe":"","thanhPhan":"BT ĐU, CTUBND, PCTUBND phụ trách;Trưởng phòng VHXH"},{"buoi":"Chiều","gio":"16h00","diaDiem":"Hội trường tầng 2, Đảng uỷ phường Quế Võ","noiDung":"Hội nghị sơ kết quy chế phối hợp thực hiện NQ 205 giữa các xã với Viện kiểm sát KV 8","laDao":"","laiXe":"","thanhPhan":"LĐ UBND 12 xã, phường"}]},{"thu":"Thứ Tư","ngay":"16/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"thôn An Động","noiDung":"Thẩm định tại chỗ tài sản tranh chấp hộ ông Lê Đăng Lân, Đặng Văn Tiến","laDao":"Đ/c Vương-PCT, LĐ UBND","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"14h30","diaDiem":"NTLS Lạc Vệ","noiDung":"Lễ đón nhận Hài cốt liệt sỹ Hoàng Thế Thiều, xóm Hương Vân, thôn Vệ Hương","laDao":"LĐ UBND","laiXe":"","thanhPhan":"Đại biểu xã, thôn, đại diện gia đình liệt sỹ"}]},{"thu":"Thứ Năm","ngay":"17/12","events":[{"buoi":"Sáng","gio":"07h30","diaDiem":"Phòng tiếp công dân của xã","noiDung":"CT UBND xã tiếp công dân thường kỳ","laDao":"CT UBND","laiXe":"","thanhPhan":"Các cơ quan liên quan"},{"buoi":"Sáng","gio":"07h30","diaDiem":"Hội trường A, Trụ sở xã","noiDung":"chương trình trao quà tri ân năm 2026 cho các thương binh hạng 1/4 trên địa bàn xã","laDao":"LĐ UBND","laiXe":"","thanhPhan":"Ngân hàng LPBank-Yên Phong"},{"buoi":"Sáng","gio":"08h00","diaDiem":"Hội trường A, Trụ sở xã","noiDung":"Trực tuyến: Hội nghị cán bộ chủ chốt 6 tháng cuối năm","laDao":"LĐ UBND","laiXe":"","thanhPhan":"Lãnh đạo xã, lãnh đạo các cơ quan"},{"buoi":"Chiều","gio":"13h30","diaDiem":"Phòng họp tầng 2, Trụ sở xã","noiDung":"Họp và triển khai kiểm tra đê điều trên địa bàn xã","laDao":"Đ/c Vương-PCT","laiXe":"","thanhPhan":"Phòng Kinh tế chuẩn bị nội dung"},{"buoi":"Chiều","gio":"15h30-16h30","diaDiem":"Hội trường A, Trụ sở xã","noiDung":"Hội nghị bàn giao nhà tình nghĩa cho gia đình ông Trịnh Đức Thắng (Vệ Hương) và Đặng Thị Phương (Xuân Hội)","laDao":"LĐ UBND","laiXe":"","thanhPhan":"Đại biểu xã, thôn; Cty than Đông Bắc; Ngân hàng Agribank"}]},{"thu":"Thứ Sáu","ngay":"18/12","events":[{"buoi":"Chiều","gio":"","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Giao ban TT Đảng uỷ xã","laDao":"CT UBND","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"14h30","diaDiem":"Phòng họp tầng 2, Trụ sở xã","noiDung":"Trực tuyến: họp thẩm định: Dự thảo Quyết định hệ số điều chỉnh giá đất áp dụng trên địa bàn tỉnh Bắc Ninh năm 2027 (gm372, cv10283","laDao":"CT UBND","laiXe":"","thanhPhan":"Phòng Kinh tế"}]},{"thu":"Thứ Bảy","ngay":"19/12","events":[{"buoi":"Tối","gio":"19h15","diaDiem":"NTLS Tân Chi, NTLS Lạc Vệ","noiDung":"Đ/c CT và đ/c Cơ-PCT dự tại NTLS Tân Chi; Đ/c Vương-PCT dự tại NTLS Lạc Vệ","laDao":"","laiXe":"","thanhPhan":"NTLS Tân Chi: Dương, Lương, Tụ, CườngVP, Giang, Kiêu.; NTLS Lạc Vệ: Cường CA"}]},{"thu":"Chủ Nhật","ngay":"20/12","events":[]}]},{"id":"w-2026-12-21","tieuDe":"Tuần (từ 21/12 đến 27/12/2026)","days":[{"thu":"Thứ Hai","ngay":"21/12","events":[{"buoi":"Sáng","gio":"07h30","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp BTV Đảng uỷ xã, thường kỳ tháng 12","laDao":"LĐ UBND","laiXe":"","thanhPhan":"BTV ĐU, LĐ UBND"},{"buoi":"Sáng","gio":"10h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp BCH Đảng bộ xã, HN lần thứ 9","laDao":"LĐ UBND","laiXe":"","thanhPhan":"BCH Đảng bộ"},{"buoi":"Sáng","gio":"08h00","diaDiem":"Bệnh viện đa khoa khu vực Tiên Du","noiDung":"Họp triển khai giải pháp hoàn thành mục tiêu khám sức khỏe định kỳ,khám sàng lọc cho người dân và lập hồ sơ sức khỏe điện tử đến hết năm 2026 trên địa bàn thành phố (cv7384","laDao":"","laiXe":"","thanhPhan":"LĐ P. VHXH, đ/c Thuỷ-y tế"},{"buoi":"Chiều","gio":"14h00","diaDiem":"Trung tâm hội nghị TP, Quảng trường 03/2","noiDung":"Lễ phát động phong trào \"Toàn dân xây dựng nền quốc phòng vững mạnh, toàn diện\" (gm1194","laDao":"CT UBND","laiXe":"Ô Lưu","thanhPhan":"BTĐU, CT UBND, CHT QS xã"},{"buoi":"Chiều","gio":"15h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Hội nghị gặp mặt cán bộ quân đội nghỉ hưu kỷ niệm ngày thành lập QĐND Việt Nam 22/12","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":""}]},{"thu":"Thứ Ba","ngay":"22/12","events":[{"buoi":"Sáng","gio":"07h45","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Họp HĐND xã, kỳ họp cuối năm 2026","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"13h15","diaDiem":"Hội trường lớn, Công an thành phố","noiDung":"Hội nghị tập huấn bảo đảm an ninh công nhân năm 2026","laDao":"","laiXe":"","thanhPhan":"Chỉ huy Công an xã"},{"buoi":"Chiều","gio":"13h45","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Họp HĐND xã, kỳ họp cuối năm 2026","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"16h30","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Gặp mặt, chia tay đ/c Lụa, nguyên CT UBND xã","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":"Đại biểu 2 xã, phường; LĐ các cơ quan trực thuộc xã, các thôn"}]},{"thu":"Thứ Tư","ngay":"23/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Hội nghị TK hoạt động Ban công tác 35 Đảng uỷ xã năm 2026 (cv558","laDao":"Đ/c Cơ-PCT","laiXe":"","thanhPhan":"TTĐU, HĐND, UBND, Ban CT 35, BT các chi bộ"},{"buoi":"Sáng","gio":"10h30-11h30","diaDiem":"Hội trường tầng 3, Sở Nội vụ","noiDung":"Thẩm định vị trí việc làm viên chức","laDao":"CT UBND","laiXe":"Ô Lưu","thanhPhan":"Đ/c Tụ-TP.VHXH"},{"buoi":"Chiều","gio":"13h30","diaDiem":"","noiDung":"Chủ tịch UBND xã thăm, chúc mừng chức sắc, tôn giáo nhân dịp Giáng sinh tại Văn Trung","laDao":"CT UBND","laiXe":"","thanhPhan":"Đ/c: Thuỷ XDĐ; DươngQS; Tụ, Lương, CườngVP."},{"buoi":"Chiều","gio":"14h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Họp BCĐ bầu cử trưởng thôn","laDao":"LĐ UBND","laiXe":"","thanhPhan":"Thành viên BCĐ xã"},{"buoi":"Chiều","gio":"15h30","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Hội nghị tổng kết hoạt động Ban đại diện NHCSXH xã Tân Chi, năm 2026","laDao":"CT UBND","laiXe":"","thanhPhan":"Phòng giao dịch Tiên Du; LĐ xã; MTTQ, các đoàn thể; Các cơ quan; Các thôn"}]},{"thu":"Thứ Năm","ngay":"24/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Hội nghị nghe báo cáo dự thảo điều chỉnh một số nội dung quy hoạch trên địa bàn xã","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":"TT ĐU, HĐND, UBND, các cơ quan liên quan"},{"buoi":"Sáng","gio":"08h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Tổng kết công tác Hội Người cao tuổi xã","laDao":"","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"14h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Hội nghị tổng kết công tác kiểm tra giám sát và kỷ luật của Đảng năm 2026","laDao":"","laiXe":"","thanhPhan":"UBKT Thành uỷ; BCH, BTV Đảng uỷ; Cấp uỷ các chi bộ thuộc Đảng bộ"},{"buoi":"Chiều","gio":"13h00-15h00","diaDiem":"","noiDung":"Lễ di chuyển Hài cốt liệt sỹ Đinh Văn Đằng, thôn Tư Chi","laDao":"LĐ UBND","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"16h15","diaDiem":"XN KTCTTL Tiên Du","noiDung":"Hội nghị đánh giá công tác năm 2026","laDao":"Đ/c Vương","laiXe":"","thanhPhan":"LĐ PKT, LĐ TrTCƯDV"}]},{"thu":"Thứ Sáu","ngay":"25/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Tổng kết công tác Công an, hoạt động BCĐ 138 xã năm 2026","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"14h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Hội nghị thường kỳ UBND xã tháng 12","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":"TT ĐU, HĐND, MTTQ, các cơ quan, các thôn,"}]},{"thu":"Thứ Bảy","ngay":"26/12","events":[{"buoi":"Chiều","gio":"14h00","diaDiem":"Các thôn","noiDung":"Kiểm tra công tác đảm bảo phục vụ bầu cử","laDao":"LĐ UBND","laiXe":"","thanhPhan":"BCĐ, các Tổ công tác; (đi từ Chi Trung lên)"}]},{"thu":"Chủ Nhật","ngay":"27/12","events":[{"buoi":"Sáng","gio":"07h00","diaDiem":"Tại các thôn","noiDung":"Bầu cử Trưởng thôn (Chi Trung, Chi Hồ, Chi Đống, Tư Chi, Văn Trung, Xuân Hội)","laDao":"CT UBND, 2 PCT UBND","laiXe":"","thanhPhan":"Đ/c Chủ tịch và đ/c Vương dự thôn Chi Hồ; Đ/c Cơ dự thôn Văn Trung"}]}]},{"id":"w-2026-12-28","tieuDe":"Tuần (từ 28/12/2026 đến 03/01/2027)","days":[{"thu":"Thứ Hai","ngay":"28/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Tổng kết công tác Công an, hoạt động BCĐ 138 xã năm 2026","laDao":"LĐ UBND","laiXe":"","thanhPhan":"LĐ CATP, LĐ xã, các phòng, ban, cơ quan, các thôn"},{"buoi":"Chiều","gio":"13h00","diaDiem":"Trung tâm hội nghị TP (quảng trường 03/2)","noiDung":"Diễn đàn kết nối đổi mới sáng tạo và Lễ bế mạc TechFest 2026 (gm1211","laDao":"","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"14h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Hội nghị tổng kết công tác Hội LHPN xã 2026; Ra mắt CLB Văn nghệ TDTT phụ nữ xã.","laDao":"LĐ UBND","laiXe":"","thanhPhan":"LĐ Hội PN TP, LĐ xã, MTTQ, VP, CA, QS"}]},{"thu":"Thứ Ba","ngay":"29/12","events":[{"buoi":"Sáng","gio":"08h30","diaDiem":"Zoom","noiDung":"Họp trực tuyến tập huấn sử dụng cơ sở dữ liệu của chương trình MTQG (12092)","laDao":"Đ/c Vương","laiXe":"","thanhPhan":"LĐUB, Phòng KT, các cq liên quan"},{"buoi":"Chiều","gio":"14h00","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Hội nghị tổng kết công tác năm 2026, triển khai nhiệm vụ năm 2027 của Đảng uỷ-UBND xã","laDao":"LĐ UBND","laiXe":"","thanhPhan":"LĐ TP, LĐ xã, LĐ các cơ quan, đơn vị, các thôn"}]},{"thu":"Thứ Tư","ngay":"30/12","events":[{"buoi":"Chiều","gio":"15h00","diaDiem":"Phòng họp tầng 2, trụ sở xã","noiDung":"Hội nghị UBND TP tổng kết công tác tư pháp 2026 (trực tuyến)","laDao":"Đ/c Vương","laiXe":"","thanhPhan":"LĐ UBND, LĐ VP, công chức liên quan"}]},{"thu":"Thứ Năm","ngay":"31/12","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"Phòng tiếp công dân","noiDung":"Lịch tiếp công dân của CT UBND xã","laDao":"CT UBND","laiXe":"","thanhPhan":"các cơ quan liên quan"},{"buoi":"Chiều","gio":"14h15","diaDiem":"Hội trường A, trụ sở xã","noiDung":"Hội nghị tổng kết công tác Mặt trận năm 2026 của UBMTTQ xã","laDao":"LĐ UBND","laiXe":"","thanhPhan":"MTTQ TP; LĐ xã; LĐ các phòng, cơ quan, trung tâm."}]},{"thu":"Thứ Sáu","ngay":"01/01","events":[{"buoi":"Sáng","gio":"","diaDiem":"","noiDung":"Lịch nghỉ Tết Dương lịch 2027","laDao":"","laiXe":"","thanhPhan":""},{"buoi":"Chiều","gio":"","diaDiem":"","noiDung":"Lịch nghỉ Tết Dương lịch 2027","laDao":"","laiXe":"","thanhPhan":""}]},{"thu":"Thứ Bảy","ngay":"02/01","events":[]},{"thu":"Chủ Nhật","ngay":"03/01","events":[{"buoi":"Sáng","gio":"08h00","diaDiem":"NVH thôn Chi Trung","noiDung":"Thôn Chi Trung mời LĐUB dự hội nghị tổng kết công tác năm 2026","laDao":"CT UBND, các PCT","laiXe":"","thanhPhan":""}]}]}];
+function lichKey(ngay,e){ return ngay+'|'+((e.gio||'').replace(/\s/g,'')||('b:'+e.buoi))+'|'+(e.noiDung||'').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'').slice(0,28); }
+/* Nhập lịch công tác các tuần 07/12–03/01/2027 từ file Excel của Văn phòng — chạy đúng 1 lần,
+   chỉ BỔ SUNG nội dung chưa có (không ghi đè, không xoá nội dung đã sửa trên phần mềm). */
+function ensureLichImportedV1(){
+  if(!state || state.lichImportV1) return false;
+  if(!Array.isArray(state.schedule)) state.schedule = [];
+  const noteTpl = (state.schedule[0] && state.schedule[0].ghiChu) || '';
+  let added = 0;
+  LICH_IMPORT_V1.forEach(iw=>{
+    let wk = state.schedule.find(w=>w.id===iw.id);
+    if(!wk){
+      wk = {id:iw.id, tieuDe:iw.tieuDe, ghiChu:noteTpl, days:iw.days.map(d=>({thu:d.thu, ngay:d.ngay, events:[]}))};
+      state.schedule.push(wk);
+    }
+    iw.days.forEach(idy=>{
+      let day = wk.days.find(d=>d.ngay===idy.ngay);
+      if(!day){ day = {thu:idy.thu, ngay:idy.ngay, events:[]}; wk.days.push(day); }
+      const keys = new Set(day.events.map(e=>lichKey(day.ngay,e)));
+      idy.events.forEach(e=>{
+        const k = lichKey(day.ngay,e);
+        if(keys.has(k)) return;
+        keys.add(k); added++;
+        day.events.push({id:newId('lc'), buoi:e.buoi, gio:e.gio, diaDiem:e.diaDiem, noiDung:e.noiDung, laDao:e.laDao, laiXe:e.laiXe, thanhPhan:e.thanhPhan});
+      });
+    });
+  });
+  state.currentWeekId = 'w-2026-12-28';
+  state.lichImportV1 = true;
+  logActivity('Nhập lịch công tác', 'Bổ sung lịch các tuần 07/12/2026 – 03/01/2027 từ file Excel của Văn phòng ('+added+' nội dung)');
+  return true;
+}
 function ensureScheduleMigrated(){
   if(!state) return false;
   if(Array.isArray(state.schedule) && state.schedule.length) return false;
@@ -1340,6 +1380,58 @@ function renderTabContent(){
   return '';
 }
 
+
+/* ---------------- ĐỀ XUẤT LỊCH TỪ VĂN BẢN / GIẤY MỜI ---------------- */
+let LICH_DX = [];          // các dòng đề xuất đọc từ sheet "Lịch đề xuất"
+let dxDraft = null;        // đề xuất đang được duyệt (mở hộp thoại thêm lịch)
+function parseDMY(t){ const m=(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? new Date(+m[3],+m[2]-1,+m[1]) : null; }
+function weekIdOf(d){ const dt=new Date(d); dt.setDate(dt.getDate()-((dt.getDay()+6)%7)); return 'w-'+dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
+function ensureWeekFor(d){
+  if(!state.schedule) state.schedule=[];
+  const id=weekIdOf(d); let wk=state.schedule.find(w=>w.id===id);
+  if(wk) return wk;
+  const [y,m,dd]=id.slice(2).split('-').map(Number); const st=new Date(y,m-1,dd), en=new Date(y,m-1,dd+6);
+  const THU=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const p2=n=>String(n).padStart(2,'0');
+  const days=[]; for(let i=0;i<7;i++){ const x=new Date(y,m-1,dd+i); days.push({thu:THU[x.getDay()], ngay:p2(x.getDate())+'/'+p2(x.getMonth()+1), events:[]}); }
+  const tieu = st.getFullYear()===en.getFullYear() ? 'Tuần (từ '+p2(st.getDate())+'/'+p2(st.getMonth()+1)+' đến '+p2(en.getDate())+'/'+p2(en.getMonth()+1)+'/'+en.getFullYear()+')'
+                                                   : 'Tuần (từ '+p2(st.getDate())+'/'+p2(st.getMonth()+1)+'/'+st.getFullYear()+' đến '+p2(en.getDate())+'/'+p2(en.getMonth()+1)+'/'+en.getFullYear()+')';
+  wk={id, tieuDe:tieu, ghiChu:(state.schedule[0]&&state.schedule[0].ghiChu)||'', days};
+  state.schedule.push(wk); state.schedule.sort((a,b)=>{const ka=(a.id.match(/\d{4}-\d{2}-\d{2}/)||['9'])[0], kb=(b.id.match(/\d{4}-\d{2}-\d{2}/)||['9'])[0]; return ka>kb?1:ka<kb?-1:0;});
+  return wk;
+}
+async function loadLichDeXuat(){
+  try{
+    const u='https://docs.google.com/spreadsheets/d/'+VANBAN_SHEET_ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('Lịch đề xuất')+'&_t='+Date.now();
+    const r=await fetch(u,{cache:'no-store'}); if(!r.ok) return;
+    const t=await r.text(); if(t.trim().startsWith('<')) return;
+    const rows=parseCSV(t).slice(1);
+    LICH_DX = rows.map(r=>({id:(r[0]||'').trim(), ngay:(r[1]||'').trim(), gio:(r[2]||'').trim(), diaDiem:(r[3]||'').trim(), noiDung:(r[4]||'').trim(), laDao:(r[5]||'').trim(), thanhPhan:(r[6]||'').trim(), so:(r[7]||'').trim(), url:(r[8]||'').trim()}))
+                    .filter(x=>x.id && x.noiDung && parseDMY(x.ngay));
+    if(typeof render==='function') render();
+  }catch(e){ console.warn('lich-dx',e&&e.message); }
+}
+function pendingDX(){
+  const done=new Set((state&&state.lichDX&&state.lichDX.done)||[]);
+  const lim=new Date(); lim.setDate(lim.getDate()-3); lim.setHours(0,0,0,0);
+  return LICH_DX.filter(x=>!done.has(x.id) && parseDMY(x.ngay)>=lim).sort((a,b)=>parseDMY(a.ngay)-parseDMY(b.ngay));
+}
+function markDXDone(id){ if(!state.lichDX) state.lichDX={done:[]}; if(!state.lichDX.done.includes(id)) state.lichDX.done.push(id); }
+function buoiFromGio(g,fallback){ const m=(g||'').match(/(\d{1,2})\s*h/i); if(!m) return fallback||'Sáng'; const h=+m[1]; return h<12?'Sáng':(h<18?'Chiều':'Tối'); }
+function renderDXPanel(){
+  if(!canManageSchedule()) return '';
+  const list=pendingDX(); if(!list.length) return '';
+  const THU=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  return `<div class="sch-dx-panel"><div class="sch-dx-title">📨 Đề xuất lịch từ văn bản, giấy mời mới (${list.length}) — chờ Lãnh đạo duyệt</div>
+  ${list.map(x=>{ const d=parseDMY(x.ngay); return `<div class="sch-dx-item">
+    <div class="sch-dx-main"><strong>${THU[d.getDay()]} ${escapeHtml(x.ngay)}</strong> · ${escapeHtml(x.gio||'chưa rõ giờ')}${x.diaDiem?' · 📍 '+escapeHtml(x.diaDiem):''}
+      <div>${escapeHtml(x.noiDung)}</div>
+      ${x.laDao?`<div class="sch-ev-meta">👤 Đề xuất: ${escapeHtml(x.laDao)}</div>`:''}
+      ${x.url?`<div class="sch-ev-meta">📎 <a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.so||'Xem văn bản')}</a></div>`:''}</div>
+    <div class="sch-dx-act"><button class="btn gold" data-action="dx-duyet" data-id="${escapeHtml(x.id)}">✅ Duyệt</button><button class="btn" data-action="dx-boqua" data-id="${escapeHtml(x.id)}">Bỏ qua</button></div>
+  </div>`;}).join('')}</div>`;
+}
+
 /* ---------------- LỊCH CÔNG TÁC TUẦN ---------------- */
 function currentWeek(){
   const weeks = state.schedule || [];
@@ -1383,6 +1475,7 @@ function renderLich(){
         ${ev.laDao? `<div class="sch-ev-meta">👤 ${escapeHtml(ev.laDao)}</div>`:''}
         ${ev.laiXe? `<div class="sch-ev-meta">🚗 ${escapeHtml(ev.laiXe)}</div>`:''}
         ${ev.thanhPhan? `<div class="sch-ev-meta">👥 ${escapeHtml(ev.thanhPhan)}</div>`:''}
+        ${ev.vanBan&&ev.vanBan.url? `<div class="sch-ev-meta">📎 <a href="${escapeHtml(ev.vanBan.url)}" target="_blank" rel="noopener">${escapeHtml(ev.vanBan.so||'Văn bản, giấy mời')}</a></div>`:''}
         <div class="sch-ev-actions">
           <button data-action="open-remind" data-id="${ev.id}" title="Nhắc lịch qua Zalo/SMS">🔔 Nhắc</button>
           ${canManage? `<button data-action="open-edit-schedule" data-id="${ev.id}">✏️</button>`:''}
@@ -1401,8 +1494,10 @@ function renderLich(){
   <div class="sch-toolbar">
     <select data-action="set-week">${weekOptions}</select>
     ${canManage? `<button class="btn gold" data-action="open-new-week">🗓️ + Tạo tuần mới</button>` : ''}
+    <button class="btn" data-action="export-lich">📥 Xuất Excel</button>
     <span style="font-size:11.5px; color:var(--ink-faint);">${canManage? 'Bạn có quyền tạo/sửa/xoá lịch (Lãnh đạo UBND xã &amp; Lãnh đạo Văn phòng).' : 'Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới chỉnh sửa được lịch. Mọi người đều xem và dùng được nút 🔔 Nhắc lịch.'}</span>
   </div>
+  ${renderDXPanel()}
   ${week.ghiChu? `<div class="sch-note-card">📌 <strong>Lưu ý:</strong> ${escapeHtml(week.ghiChu)}</div>`:''}
   <div class="sch-week-grid">${dayCols}</div>
   `;
@@ -1465,8 +1560,8 @@ function renderScheduleModal(){
   const week = currentWeek();
   if(!week) return '';
   const editing = editingScheduleId ? findEventById(editingScheduleId) : null;
-  const ev = editing ? editing.ev : {buoi:'Sáng', gio:'', diaDiem:'', noiDung:'', laDao:'', laiXe:'', thanhPhan:''};
-  const dayVal = editing ? editing.day.ngay : (scheduleModalDay || week.days[0].ngay);
+  const ev = editing ? editing.ev : (dxDraft ? {buoi:buoiFromGio(dxDraft.gio), gio:dxDraft.gio, diaDiem:dxDraft.diaDiem, noiDung:dxDraft.noiDung, laDao:dxDraft.laDao, laiXe:'', thanhPhan:dxDraft.thanhPhan, vanBan:{so:dxDraft.so,url:dxDraft.url}} : {buoi:'Sáng', gio:'', diaDiem:'', noiDung:'', laDao:'', laiXe:'', thanhPhan:''});
+  const dayVal = editing ? editing.day.ngay : (dxDraft ? dxDraft.ngay.slice(0,5) : (scheduleModalDay || week.days[0].ngay));
   const dayOptions = week.days.map(d=>`<option value="${d.ngay}" ${d.ngay===dayVal?'selected':''}>${d.thu} (${d.ngay})</option>`).join('');
   return `
   <div class="modal-overlay" data-action="close-modal-overlay">
@@ -1489,6 +1584,10 @@ function renderScheduleModal(){
         <div class="field"><label>Lái xe</label><input type="text" id="sc-laixe" value="${escapeHtml(ev.laiXe)}" placeholder="VD: Ô. Hoà"></div>
       </div>
       <div class="field"><label>Thành phần tham gia</label><textarea id="sc-thanhphan">${escapeHtml(ev.thanhPhan)}</textarea></div>
+      <div class="field-row">
+        <div class="field"><label>Văn bản / giấy mời (số, ký hiệu)</label><input type="text" id="sc-vbso" value="${escapeHtml((ev.vanBan&&ev.vanBan.so)||'')}" placeholder="VD: 123/GM-UBND"></div>
+        <div class="field"><label>Đường dẫn văn bản (link)</label><input type="text" id="sc-vburl" value="${escapeHtml((ev.vanBan&&ev.vanBan.url)||'')}" placeholder="https://..."></div>
+      </div>
     </div>
     <div class="modal-foot">
       ${editing? `<button class="btn danger-outline" data-action="delete-schedule" data-id="${editing.ev.id}">Xoá lịch</button>` : ''}
@@ -1585,6 +1684,7 @@ async function loadVanBanJson(){
     } else if(Array.isArray(base)) j=base;
     if(Array.isArray(j) && j.length){ VANBAN_LIST = j; if(typeof render==='function') render(); }
     await autoAssignVanBan();
+    loadLichDeXuat();
   }catch(e){ console.warn('vb-load',e&&e.message); }
 }
 
@@ -2195,6 +2295,84 @@ function groupByYear(){
     map.get(year).push(t);
   });
   return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([year,list])=>({year, ...statsFor(list)}));
+}
+
+/* Xuất lịch công tác tuần ra Excel — bố cục theo mẫu "Thông báo lịch công tác của lãnh đạo UBND xã" */
+function lichWeekRange(week){
+  const f=week.days[0].ngay, l=week.days[week.days.length-1].ngay;
+  const y1=(week.id.match(/w-(\d{4})-(\d{2})-(\d{2})/)||[])[1];
+  let end=l;
+  if(y1 && parseInt(l.split('/')[1])<parseInt(f.split('/')[1])) end=l+'/'+(parseInt(y1)+1);
+  return {f,l,end};
+}
+async function buildLichWorkbook(ExcelJS, week){
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Lịch công tác', {pageSetup:{paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0, margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.3,footer:0.3}}, views:[{showGridLines:false}]});
+  const W = {A:9,B:9,C:10,D:25,E:50,F:15,G:9,H:30};
+  Object.keys(W).forEach(k=>ws.getColumn(k).width=W[k]);
+  const TNR = (sz,o)=>Object.assign({name:'Times New Roman', size:sz}, o||{});
+  const thin={style:'thin',color:{argb:'FF000000'}}, BORDER={top:thin,left:thin,bottom:thin,right:thin};
+  const solid=argb=>({type:'pattern',pattern:'solid',fgColor:{argb}});
+  const CEN={horizontal:'center',vertical:'middle',wrapText:true};
+  const put=(addr,v,font,al,fill,border)=>{const c=ws.getCell(addr); c.value=v; if(font)c.font=font; c.alignment=al||CEN; if(fill)c.fill=fill; if(border)c.border=border; return c;};
+
+  ws.mergeCells('A1:C1'); put('A1','UỶ BAN NHÂN DÂN',TNR(12,{bold:true}));
+  ws.mergeCells('A2:C2'); put('A2','XÃ TÂN CHI',TNR(13,{bold:true,underline:true}));
+  ws.mergeCells('E1:H1'); put('E1','CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM',TNR(13,{bold:true}));
+  ws.mergeCells('E2:H2'); put('E2','Độc lập - Tự do - Hạnh phúc',TNR(13,{bold:true}));
+  ws.mergeCells('A4:H4'); put('A4','THÔNG BÁO',TNR(12,{bold:true}));
+  ws.mergeCells('A5:H5'); put('A5','LỊCH CÔNG TÁC CỦA LÃNH ĐẠO UBND XÃ',TNR(12,{bold:true}));
+  const rg=lichWeekRange(week);
+  ws.mergeCells('A6:H6'); put('A6','( Từ ngày '+rg.f+' đến ngày '+rg.end+' )',TNR(12,{bold:true,italic:true}));
+  ws.getRow(1).height=21; ws.getRow(2).height=19;
+
+  const HR=8, HFILL=solid('FFC3D69B'), RED='FFFF0000';
+  ws.mergeCells('B'+HR+':C'+HR);
+  [['A','THỨ, NGÀY\nTHÁNG',9],['B','THỜI GIAN',10],['D','ĐỊA ĐIỂM',10],['E','NỘI DUNG CÔNG VIỆC',10],['F','LÃNH ĐẠO UBND DỰ',9],['G','LÁI XE',10],['H','THÀNH PHẦN THAM GIA',10]]
+    .forEach(([c,t,sz])=>put(c+HR,t,TNR(sz,{bold:true,color:{argb:RED}}),CEN,HFILL,BORDER));
+  ws.getCell('C'+HR).border=BORDER; ws.getCell('C'+HR).fill=HFILL;
+  ws.getRow(HR).height=36;
+
+  const DAYFILL=['FFD7E4BD','FFB7DEE8','FFFBD5B5','FFD7E4BD','FFB7DEE8','FFD7E4BD','FFB8CCE4'];
+  const AM='FFDAEEF3', PM='FFFDE9D9';
+  const CPL={D:24,E:55,F:14,G:8,H:30}; // số ký tự / dòng (ước lượng)
+  const lines=(txt,cpl)=>String(txt||'').split('\n').reduce((n,p)=>n+Math.max(1,Math.ceil(p.length/cpl)),0);
+  const rank=b=>/sáng/i.test(b)?0:1;
+  const sortEv=d=>d.events.slice().sort((a,b)=>(rank(a.buoi)-rank(b.buoi))||((a.gio||'').localeCompare(b.gio||'')));
+  let r=HR+1;
+  week.days.forEach((day,di)=>{
+    const evs=sortEv(day), dayStart=r, dFill=solid(DAYFILL[di%7]);
+    [['Buổi sáng',0],['Buổi chiều',1]].forEach(([label,rk])=>{
+      const list=evs.filter(e=>rank(e.buoi)===rk), bStart=r, n=Math.max(list.length+1,2), fill=solid(rk===0?AM:PM);
+      for(let i=0;i<n;i++){
+        const e=list[i], row=ws.getRow(r);
+        const vals={C:e?e.gio:'',D:e?e.diaDiem:'',E:e?e.noiDung:'',F:e?e.laDao:'',G:e?e.laiXe:'',H:e?e.thanhPhan:''};
+        ['C','D','E','F','G','H'].forEach(c=>{
+          const cell=ws.getCell(c+r); cell.value=vals[c]||null; cell.font=TNR(12); cell.fill=fill; cell.border=BORDER;
+          cell.alignment=(c==='E')?{horizontal:'center',vertical:'middle',wrapText:true}:CEN;
+        });
+        let L=1; if(e) ['D','E','F','G','H'].forEach(c=>{L=Math.max(L,lines(vals[c],CPL[c]));});
+        row.height = e? Math.max(26, L*16.5+4) : 14;
+        r++;
+      }
+      ws.mergeCells('B'+bStart+':B'+(r-1));
+      put('B'+bStart,label,TNR(12,{bold:true,italic:true}),CEN,dFill,BORDER);
+      for(let k=bStart;k<r;k++){ ws.getCell('B'+k).fill=dFill; ws.getCell('B'+k).border=BORDER; }
+    });
+    ws.mergeCells('A'+dayStart+':A'+(r-1));
+    put('A'+dayStart,day.thu+'\n'+day.ngay,TNR(12,{bold:true,color:{argb:'FF7030A0'}}),CEN,dFill,BORDER);
+    for(let k=dayStart;k<r;k++){ ws.getCell('A'+k).fill=dFill; ws.getCell('A'+k).border=BORDER; }
+  });
+  r++;
+  const note=(week.ghiChu||'').split(/(?<=\.)\s+/).filter(Boolean);
+  ws.mergeCells('A'+r+':A'+r); put('A'+r,'Lưu ý:',TNR(12,{bold:true,underline:true}),{horizontal:'left',vertical:'top'});
+  note.forEach((t,i)=>{
+    const rr=r+(i===0?0:i); ws.mergeCells('B'+rr+':H'+rr);
+    put('B'+rr,' - '+t,TNR(12,{italic:true}),{horizontal:'left',vertical:'top',wrapText:true});
+    ws.getRow(rr).height=Math.max(18,lines(t,95)*16.5);
+  });
+  ws.pageSetup.printArea='A1:H'+(r+Math.max(note.length-1,0));
+  return wb;
 }
 
 /* ---------------- XUẤT EXCEL (ExcelJS — có định dạng, màu sắc, thanh tiến độ) ---------------- */
@@ -3041,7 +3219,7 @@ document.addEventListener('click', async (e)=>{
   }
   if(action==='close-modal' || action==='close-modal-overlay'){
     if(action==='close-modal-overlay' && e.target !== el) return;
-    modalMode=null; editingTaskId=null; loginTargetId=null; bietTuotTaskId=null; editingScheduleId=null; remindEventId=null; scheduleModalDay=null; render(); return;
+    modalMode=null; editingTaskId=null; loginTargetId=null; bietTuotTaskId=null; editingScheduleId=null; remindEventId=null; scheduleModalDay=null; dxDraft=null; render(); return;
   }
   if(action==='ask-biettuot'){
     bietTuotTaskId = el.dataset.id;
@@ -3307,6 +3485,8 @@ document.addEventListener('click', async (e)=>{
       laiXe: document.getElementById('sc-laixe').value.trim(),
       thanhPhan: document.getElementById('sc-thanhphan').value.trim()
     };
+    const vbso=(document.getElementById('sc-vbso').value||'').trim(), vburl=(document.getElementById('sc-vburl').value||'').trim();
+    if(vburl||vbso) data.vanBan={so:vbso,url:vburl};
     if(!data.noiDung){ alert('Vui lòng nhập nội dung công việc.'); return; }
     const id = el.dataset.id;
     if(id){
@@ -3317,9 +3497,30 @@ document.addEventListener('click', async (e)=>{
     } else {
       day.events.push({id:newId('lc'), ...data});
       logActivity('Thêm lịch công tác', `[${day.thu} ${day.ngay}] ${data.noiDung}`);
+      if(dxDraft){ markDXDone(dxDraft.id); dxDraft=null; }
     }
-    modalMode=null; editingScheduleId=null; scheduleModalDay=null;
+    modalMode=null; editingScheduleId=null; scheduleModalDay=null; dxDraft=null;
     await persist(); render();
+    return;
+  }
+  if(action==='dx-duyet'){
+    if(!canManageSchedule()){ alert('Chỉ Lãnh đạo UBND xã và Lãnh đạo Văn phòng mới được duyệt lịch.'); return; }
+    const x=LICH_DX.find(v=>v.id===el.dataset.id); if(!x) return;
+    const wk=ensureWeekFor(parseDMY(x.ngay)); state.currentWeekId=wk.id;
+    dxDraft=x; editingScheduleId=null; scheduleModalDay=null; modalMode='schedule'; render(); return;
+  }
+  if(action==='dx-boqua'){
+    if(!canManageSchedule()) return;
+    if(!confirm('Bỏ qua đề xuất lịch này?')) return;
+    markDXDone(el.dataset.id); await persist(); render(); return;
+  }
+  if(action==='export-lich'){
+    const week=currentWeek(); if(!week) return;
+    if(!xlsxReady()){ alert('Thư viện xuất Excel chưa tải được, vui lòng kiểm tra mạng và thử lại.'); return; }
+    try{
+      const wb=await buildLichWorkbook(ExcelJS, week); const rg=lichWeekRange(week);
+      await downloadWorkbook(wb, 'Lich-cong-tac-UBND-'+rg.f.replace('/','.')+'-'+rg.end.replace(/\//g,'.')+'.xlsx');
+    }catch(e){ console.error(e); alert('Không xuất được file Excel: '+(e&&e.message)); }
     return;
   }
   if(action==='open-new-week'){
@@ -3498,8 +3699,10 @@ function renderDeptTableOnly(deptId){
       if(ensureSepMonthMigrated()) needSave = true;
       if(ensureScheduleMigrated()) needSave = true;
       if(ensureChuTichRenamed()) needSave = true;
+      if(ensureLichImportedV1()) needSave = true;
     } else {
       state = defaultState();
+      ensureLichImportedV1();
       needSave = true;
     }
     if(needSave) await docRef.set(JSON.parse(JSON.stringify(state)));
